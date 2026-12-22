@@ -1,0 +1,452 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "language": "Language",
+    "lightTheme": "Switch to light theme",
+    "darkTheme": "Switch to dark theme",
+    "updateReady": "A new version is ready.",
+    "update": "Reload to update"
+  },
+  "notFound": {
+    "title": "This page does not exist"
+  },
+  "library": {
+    "title": "Your diagrams",
+    "new": "New diagram",
+    "import": "Import file",
+    "create": "Create diagram",
+    "titleField": "Title",
+    "titleRequired": "Give the diagram a title",
+    "empty": "Nothing here yet. Sketch a song from scratch, or open the example to see sections, routes and chords working together.",
+    "example": "Open the example",
+    "export": "Export {{title}}",
+    "delete": "Delete {{title}}",
+    "deleteTitle": "Delete from this device?",
+    "deleteHelp": "“{{title}}” will be removed from this browser. This cannot be undone.",
+    "deleteConfirm": "Delete diagram",
+    "storageError": "This browser is not letting the app store data. Private windows and full disks can cause this."
+  },
+  "importError": {
+    "too-large": "The file is larger than 1 MB, the limit for a diagram.",
+    "not-json": "The file is not readable JSON. It may be damaged.",
+    "wrong-format": "This is not a Musical Sketch file.",
+    "newer-version": "The file was made with a newer version of the app. Update the app and try again.",
+    "invalid": "The file has content the app cannot use ({{detail}})."
+  },
+  "editor": {
+    "loading": "Opening…",
+    "missing": "This diagram is not on this device.",
+    "unreadable": "This diagram could not be read. It has not been changed or deleted.",
+    "toLibrary": "Back to your diagrams",
+    "titleLabel": "Diagram title",
+    "undo": "Undo",
+    "redo": "Redo",
+    "export": "Export file",
+    "perform": "Perform",
+    "panes": "Panel",
+    "editSelection": "Edit selection"
+  },
+  "pane": {
+    "sections": "Sections",
+    "graph": "Graph",
+    "timeline": "Timeline",
+    "details": "Details"
+  },
+  "save": {
+    "saved": "Saved on this device",
+    "unsaved": "Unsaved changes",
+    "saving": "Saving…",
+    "failed": "Not saved",
+    "other-tab": "Changed in another tab",
+    "offline": "Offline",
+    "otherTabHelp": "This diagram was changed in another tab, so saving here is paused. Export your version if you need it, then load the other one.",
+    "failedHelp": "The browser could not save your changes. Export a file to keep them safe.",
+    "exportMine": "Export my version",
+    "loadOther": "Load the other version",
+    "retry": "Try again"
+  },
+  "notice": {
+    "pathShortened": "The path was shortened because a link it used is gone. Undo to bring it back."
+  },
+  "kind": {
+    "intro": "Intro",
+    "verse": "Verse",
+    "chorus": "Chorus",
+    "bridge": "Bridge",
+    "interlude": "Interlude",
+    "instrumental": "Instrumental",
+    "outro": "Outro",
+    "custom": "Section"
+  },
+  "sections": {
+    "title": "Sections",
+    "add": "Add section",
+    "empty": "Start with a section:",
+    "up": "Move earlier",
+    "down": "Move later",
+    "duplicate": "Duplicate section",
+    "delete": "Delete section"
+  },
+  "section": {
+    "bars_one": "{{count}} bar",
+    "bars_other": "{{count}} bars",
+    "name": "Section name",
+    "length": "Bars",
+    "shortenWarning_one": "{{count}} chord or cue sits past the new end and would be removed.",
+    "shortenWarning_other": "{{count}} chords and cues sit past the new end and would be removed.",
+    "shorten_one": "Shorten to {{count}} bar",
+    "shorten_other": "Shorten to {{count}} bars",
+    "details": "Section settings",
+    "kind": "Type",
+    "ownKey": "Own key (song: {{value}})",
+    "ownTempo": "Own tempo (song: {{value}})",
+    "ownMeter": "Own meter (song: {{value}})",
+    "pickup": "Pickup",
+    "pickupHint": "Notes of {{unit}} played before bar 1",
+    "scale": "Scale for the whole section",
+    "group": "Group",
+    "noGroup": "No group",
+    "newGroup": "New group…",
+    "groupName": "Group name, then Enter"
+  },
+  "music": {
+    "key": "Key",
+    "tonic": "Tonic",
+    "mode": "Mode",
+    "tempo": "Tempo",
+    "bpm": "Beats per minute",
+    "beatUnit": "Beat unit",
+    "meter": "Meter",
+    "grouping": "Beat grouping",
+    "groupingDefault": "Usual grouping",
+    "swing": "Feel",
+    "straight": "Straight",
+    "swingEighth": "Swung eighths",
+    "swingSixteenth": "Swung sixteenths",
+    "swingAmount": "Swing amount"
+  },
+  "mode": {
+    "major": "major",
+    "minor": "minor",
+    "dorian": "Dorian",
+    "phrygian": "Phrygian",
+    "lydian": "Lydian",
+    "mixolydian": "Mixolydian",
+    "locrian": "Locrian"
+  },
+  "tempoUnit": {
+    "half": "Half note =",
+    "dotted-quarter": "Dotted quarter =",
+    "quarter": "Quarter note =",
+    "eighth": "Eighth note ="
+  },
+  "interval": {
+    "m2": "Minor second up",
+    "M2": "Major second up",
+    "m3": "Minor third up",
+    "M3": "Major third up",
+    "P4": "Perfect fourth up",
+    "A4": "Augmented fourth up",
+    "d5": "Diminished fifth up",
+    "P5": "Perfect fifth up",
+    "m6": "Minor sixth up",
+    "M6": "Major sixth up",
+    "m7": "Minor seventh up",
+    "M7": "Major seventh up"
+  },
+  "notation": {
+    "label": "Chord notation",
+    "american": "Letters (Am7)",
+    "nashville": "Nashville (6-7)",
+    "roman": "Roman (vi7)",
+    "solfege": "Solfège (Lam7)"
+  },
+  "context": {
+    "keyAndTranspose": "Key and transposition",
+    "keepPitches": "Keep the notes where they are",
+    "keepPitchesOn": "Only the key label changes; chords stay the same.",
+    "keepPitchesOff": "Chords move with the key.",
+    "transpose": "Transpose",
+    "up": "Up a semitone",
+    "down": "Down a semitone",
+    "byInterval": "Transpose by interval…",
+    "spelling": "Spelling when transposing by semitone",
+    "spellingAuto": "Simplest key signature",
+    "spellingSharps": "Prefer sharps",
+    "spellingFlats": "Prefer flats",
+    "time": "Tempo and meter",
+    "details": "Notes and tags"
+  },
+  "details": {
+    "notes": "Notes",
+    "genre": "Genre",
+    "style": "Style",
+    "instruments": "Instruments",
+    "tags": "Tags",
+    "commas": "Separate with commas",
+    "difficulty": "Difficulty",
+    "unspecified": "Not specified",
+    "copiedFrom": "Copied from “{{title}}” by {{creator}}",
+    "unknownCreator": "an unknown creator"
+  },
+  "difficulty": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "graph": {
+    "title": "Arrangement graph",
+    "plays": "plays {{order}}",
+    "noChords": "No chords yet",
+    "sectionLabel": "Section {{name}}, {{bars}} bars",
+    "linkLabel": "{{kind}} from {{from}} to {{to}}"
+  },
+  "connection": {
+    "next": "Next",
+    "branch": "Branch",
+    "repeat": "Repeat",
+    "return": "Return"
+  },
+  "connectError": {
+    "cycle": "That would make a loop. Use a repeat or a return to go back.",
+    "duplicate": "These sections already have that link.",
+    "self": "A section can only link to itself as a repeat.",
+    "unknown-section": "That section no longer exists."
+  },
+  "links": {
+    "title": "Where it can go next",
+    "add": "Add a link to…",
+    "itself": "Itself (repeat)",
+    "kind": "Link type",
+    "times": "Times it may be taken",
+    "label": "Label",
+    "condition": "When to take it",
+    "conditionHint": "A note for the band, such as “if the solo continues”",
+    "delete": "Delete link",
+    "hint": {
+      "next": "The usual way forward.",
+      "branch": "An alternative way forward.",
+      "repeat": "Plays the same region again.",
+      "return": "Goes back to an earlier section."
+    }
+  },
+  "path": {
+    "active": "Path being played",
+    "edit": "Edit path",
+    "title": "Performance path",
+    "description": "The graph shows every route. The path is the one you play.",
+    "name": "Path name",
+    "order": "Playing order",
+    "empty": "Nothing chosen yet",
+    "startWith": "Start with",
+    "continueWith": "Continue with",
+    "noMore": "No links lead on from here.",
+    "removeLast": "Remove last",
+    "auto": "Follow the graph",
+    "add": "New path",
+    "delete": "Delete this path",
+    "newName": "Path {{number}}"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "pickup": "Pickup",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "empty": "Add a section to see it in time.",
+    "keys": "Timeline. Arrow keys move by beat, Shift and arrows by bar, Enter selects.",
+    "chordLabel": "{{chord}} in {{section}}"
+  },
+  "grid": {
+    "slot": "Bar {{bar}}, beat {{beat}}",
+    "hint": "Click a beat and type a chord. Enter goes to the next bar, Tab to the next beat.",
+    "invalid": "“{{text}}” is not a chord the app can read. Try something like Am7, F/C or G7sus4."
+  },
+  "inspector": {
+    "title": "Details",
+    "empty": "Select a section, chord or link to edit it."
+  },
+  "chord": {
+    "hold": "Hold to hear the chord",
+    "delete": "Delete chord",
+    "duration": "Lasts",
+    "untilNext": "Until the next chord",
+    "beats_one": "{{count}} beat",
+    "beats_other": "{{count}} beats",
+    "customDuration": "Custom length",
+    "function": "Function"
+  },
+  "scales": {
+    "title": "Scales for this chord",
+    "legend": "Dark notes define the chord. Struck-through notes clash if held.",
+    "emphasize": "emphasise",
+    "avoid": "avoid holding",
+    "alternative": "Alternative",
+    "usePrimary": "Use {{scale}} as the main scale",
+    "clear": "Clear",
+    "remove": "Remove",
+    "none": "No library scale contains every note of this chord.",
+    "more": "Show {{count}} more",
+    "fewer": "Show fewer",
+    "other": "Choose any scale",
+    "choose": "Scale…",
+    "create": "Create a custom scale…",
+    "name": "Scale name",
+    "degrees": "Degrees",
+    "degreesHint": "Compared with a major scale, separated by spaces",
+    "degreesError": "Use 2 to 12 different degrees such as 1 b3 4 #5",
+    "save": "Save scale",
+    "delete": "Delete scale {{name}}",
+    "reason": {
+      "in-key": "Every note belongs to the key.",
+      "near-key": "Holds all chord notes. Outside the key: {{notes}}.",
+      "outside-key": "Holds all chord notes, with more colour from outside the key: {{notes}}.",
+      "triad-only": "A small scale that covers the basic triad only."
+    }
+  },
+  "scale": {
+    "major": "major (Ionian)",
+    "minor": "natural minor (Aeolian)",
+    "harmonic-minor": "harmonic minor",
+    "melodic-minor": "melodic minor",
+    "major-pentatonic": "major pentatonic",
+    "minor-pentatonic": "minor pentatonic",
+    "blues": "blues",
+    "dorian": "Dorian",
+    "phrygian": "Phrygian",
+    "lydian": "Lydian",
+    "mixolydian": "Mixolydian",
+    "locrian": "Locrian",
+    "lydian-dominant": "Lydian dominant",
+    "phrygian-dominant": "Phrygian dominant",
+    "altered": "altered",
+    "whole-tone": "whole tone",
+    "diminished-whole-half": "diminished (whole-half)",
+    "diminished-half-whole": "diminished (half-whole)",
+    "augmented": "augmented (symmetric)",
+    "chromatic": "chromatic"
+  },
+  "marker": {
+    "stop": "Stop",
+    "hit": "Hit",
+    "cue": "Cue",
+    "rehearsal": "Rehearsal mark"
+  },
+  "cue": {
+    "title": "Cues and notes",
+    "add": "Add cue",
+    "save": "Add to section",
+    "kind": "Type",
+    "bar": "Bar",
+    "beat": "Beat",
+    "text": "Text",
+    "label": "Label (optional)",
+    "phrase": "Phrase",
+    "instruction": "Instruction",
+    "tempo": "Tempo change",
+    "meter": "Meter change",
+    "atBar": "Bar {{bar}}",
+    "delete": "Delete {{cue}}"
+  },
+  "transport": {
+    "title": "Playback",
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "previous": "Previous section",
+    "next": "Next section",
+    "loopOn": "Loop this section",
+    "loopOff": "Stop looping",
+    "position": "Bar {{bar}} of {{bars}} · beat {{beat}}",
+    "upNext": "Next",
+    "applyEdits": "Apply edits to playback",
+    "speed": "Playback speed"
+  },
+  "audio": {
+    "unavailable": "This browser cannot play audio.",
+    "interrupted": "Audio was interrupted. Resume"
+  },
+  "metronome": {
+    "title": "Metronome",
+    "enabled": "Metronome on",
+    "sound": "Sound",
+    "subdivision": "Subdivision",
+    "accents": "Accents by beat",
+    "accentLabel": "Beat {{beat}}: {{level}}. Change",
+    "countIn": "Count-in",
+    "noCountIn": "None"
+  },
+  "accent": {
+    "accent": "accented",
+    "beat": "normal",
+    "silent": "silent"
+  },
+  "clickSound": {
+    "click": "Click",
+    "wood": "Wood block",
+    "beep": "Beep"
+  },
+  "subdivision": {
+    "none": "Beats only",
+    "eighth": "Eighth notes",
+    "triplet": "Triplets",
+    "sixteenth": "Sixteenth notes"
+  },
+  "pad": {
+    "title": "Pad",
+    "enabled": "Pad follows playback",
+    "sound": "Sound",
+    "mode": "Plays",
+    "hold": "Hold current chord",
+    "release": "Release"
+  },
+  "padSound": {
+    "warm": "Warm",
+    "bright": "Bright",
+    "dark": "Dark",
+    "soft": "Soft",
+    "ambient": "Ambient",
+    "drone": "Drone"
+  },
+  "padMode": {
+    "chord": "Each chord",
+    "section": "Each section",
+    "continuous": "Continuously",
+    "manual": "Only when held"
+  },
+  "padModeHint": {
+    "chord": "Follows the chords you wrote.",
+    "section": "Holds root and fifth of each section’s key.",
+    "continuous": "Holds root and fifth of the song’s key throughout.",
+    "manual": "Silent until you hold it with the button below."
+  },
+  "mixer": {
+    "title": "Mixer and output",
+    "master": "Master volume",
+    "metronome": "Metronome",
+    "pad": "Pad",
+    "volume": "Volume",
+    "volumeOf": "{{channel}} volume",
+    "panOf": "{{channel}} position, left to right",
+    "center": "Center",
+    "left": "Left {{amount}}",
+    "right": "Right {{amount}}",
+    "output": "Audio output",
+    "outputDefault": "System default",
+    "outputUnnamed": "Output {{number}}",
+    "outputHint": "Metronome and pad share one output. Pan them left and right to split them on a mixer.",
+    "outputUnsupported": "This browser cannot choose an output. Set it in your system settings.",
+    "outputFailed": "That output is not available. Using the system default."
+  },
+  "perform": {
+    "empty": "This path has no sections yet.",
+    "back": "Edit",
+    "fullscreen": "Full screen",
+    "pass": "time {{number}}",
+    "bar": "Bar {{bar}} / {{bars}}",
+    "beat": "Beat {{beat}} of {{beats}}",
+    "end": "End",
+    "sectionChords": "Chords in this section"
+  }
+}

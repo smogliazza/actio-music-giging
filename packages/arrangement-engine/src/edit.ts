@@ -285,19 +285,27 @@ export function suggestKind(doc: Doc, from: SectionId, to: SectionId): Connectio
   return doc.connections.some((c) => c.from === from && c.kind === 'next') ? 'branch' : 'next';
 }
 
+/** Keeps the connection's ID, so a path that already uses it keeps its choice. */
 export const updateConnection = (
   doc: Doc,
   id: ConnectionId,
-  patch: Partial<Pick<Connection, 'label' | 'times' | 'condition'>>,
-): Doc =>
-  repairPaths({
+  patch: Partial<Pick<Connection, 'kind' | 'label' | 'times' | 'condition'>>,
+): Doc => {
+  const current = doc.connections.find((c) => c.id === id);
+  if (!current) return doc;
+  if (patch.kind && patch.kind !== current.kind) {
+    const others = { ...doc, connections: doc.connections.filter((c) => c.id !== id) };
+    if (!connect(others, current.from, current.to, patch.kind).ok) return doc;
+  }
+  return repairPaths({
     ...doc,
-    connections: doc.connections.map((c) =>
-      c.id === id
-        ? { ...c, ...patch, times: isForward(c.kind) ? null : (patch.times ?? c.times) }
-        : c,
-    ),
+    connections: doc.connections.map((c) => {
+      if (c.id !== id) return c;
+      const next = { ...c, ...patch };
+      return { ...next, times: isForward(next.kind) ? null : (next.times ?? 1) };
+    }),
   });
+};
 
 export const deleteConnection = (doc: Doc, id: ConnectionId): Doc =>
   repairPaths({ ...doc, connections: doc.connections.filter((c) => c.id !== id) });

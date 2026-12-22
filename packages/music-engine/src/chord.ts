@@ -202,3 +202,19 @@ export function parseChord(text: string): ParseResult<Chord> {
   const body = parseChordBody(suffix);
   return body ? { ok: true, value: makeChord(root, body, bass) } : { ok: false, error: 'suffix' };
 }
+
+/** Close voicing around middle C with the bass an octave below, as MIDI notes. */
+export function voiceChord(chord: Chord): number[] {
+  const bass = 36 + pitchClass(chord.bass ?? chord.root);
+  const notes = [bass];
+  let previous = 47;
+  for (const pc of chordPitchClasses(chord)) {
+    let note = 48 + pc;
+    while (note <= previous) note += 12;
+    // Fold extensions back so that a 13th chord does not climb out of pad range.
+    while (note > 76) note -= 12;
+    if (!notes.includes(note)) notes.push(note);
+    previous = note;
+  }
+  return notes.sort((a, b) => a - b);
+}

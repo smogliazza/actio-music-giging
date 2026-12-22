@@ -21,6 +21,7 @@ import {
   locate,
   positionToTick,
   secondsToTick,
+  swingOffset,
   sectionBars,
   tickToSeconds,
 } from '../src';
@@ -162,5 +163,18 @@ describe('timeline', () => {
       const next = bars[i + 1];
       if (next) expect(next.start).toBe(bar.start + bar.length);
     }
+  });
+});
+
+describe('swing', () => {
+  const triplet = { unit: 'eighth', percent: 67 } as const;
+  it('delays only the off-beat', () => {
+    expect(swingOffset(0, 960, triplet)).toBe(0);
+    expect(swingOffset(480, 960, triplet)).toBeCloseTo(643.2);
+    expect(swingOffset(480, 960, { unit: 'sixteenth', percent: 67 })).toBe(480);
+    expect(swingOffset(480, 960, null)).toBe(480);
+  });
+  it('leaves compound beats straight', () => {
+    expect(swingOffset(480, 1440, triplet)).toBe(480);
   });
 });
