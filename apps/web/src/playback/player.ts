@@ -153,6 +153,15 @@ export async function seek(tick: number) {
   if (get().status === 'playing') await startAt(target, false);
 }
 
+/** Takes over a place in a session that is already under way, without playing. */
+export function adopt(
+  doc: DiagramDocument,
+  place: Pick<PlayerState, 'loop' | 'tempoScale' | 'tick'> & { status: 'stopped' | 'paused' },
+) {
+  engine.stop();
+  set({ doc, timeline: buildTimeline(doc, activePath(doc)), pending: null, ...place });
+}
+
 export async function seekStep(offset: 1 | -1) {
   const { timeline } = get();
   if (!timeline) return;
@@ -212,7 +221,7 @@ export function usePlayhead(onTick: (tick: number) => void) {
   }, [status, tick, timeline]);
 }
 
-const glanceKey = (g: Glance | null) =>
+export const glanceKey = (g: Glance | null) =>
   g &&
   [g.location.item.stepIndex, g.location.bar.measure, g.location.beat, g.chord?.event.id].join();
 

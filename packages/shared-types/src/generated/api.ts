@@ -394,13 +394,13 @@ export interface paths {
       cookie?: never;
     };
     /** My running sessions */
-    get: operations['mine'];
+    get: operations['my_jams'];
     put?: never;
     /**
      * Start a Jam session for one of my arrangements
      * @description The session stays on the current revision until the director activates another.
      */
-    post: operations['create'];
+    post: operations['create_jam'];
     delete?: never;
     options?: never;
     head?: never;
@@ -421,7 +421,7 @@ export interface paths {
      * @description Needs no account. Sets a cookie that is valid for this session only and
      *     can read but never control it.
      */
-    post: operations['join'];
+    post: operations['join_jam'];
     delete?: never;
     options?: never;
     head?: never;
@@ -436,7 +436,7 @@ export interface paths {
       cookie?: never;
     };
     /** Read a session I direct or have joined */
-    get: operations['get'];
+    get: operations['get_jam'];
     put?: never;
     post?: never;
     delete?: never;
@@ -455,7 +455,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** End a session for everyone */
-    post: operations['close'];
+    post: operations['close_jam'];
     delete?: never;
     options?: never;
     head?: never;
@@ -470,7 +470,7 @@ export interface paths {
       cookie?: never;
     };
     /** The arrangement at the revision that is active in the session */
-    get: operations['document'];
+    get: operations['jam_document'];
     put?: never;
     post?: never;
     delete?: never;
@@ -555,7 +555,9 @@ export interface components {
       title: string;
     };
     CreateDiagram: {
-      document: Record<string, never>;
+      document: {
+        [key: string]: unknown;
+      };
     };
     CreateJam: {
       /** Format: uuid */
@@ -569,7 +571,9 @@ export interface components {
       bookmarked: boolean;
       creator: string;
       /** @description The arrangement in the Musical Sketch document format. */
-      document: Record<string, never>;
+      document: {
+        [key: string]: unknown;
+      };
       /** Format: uuid */
       id: string;
       is_owner: boolean;
@@ -630,7 +634,9 @@ export interface components {
       message: string;
     };
     JamDocument: {
-      document: Record<string, never>;
+      document: {
+        [key: string]: unknown;
+      };
       /** Format: int32 */
       revision: number;
     };
@@ -670,7 +676,9 @@ export interface components {
     /** @enum {string} */
     Role: 'director' | 'performer';
     SaveDiagram: {
-      document: Record<string, never>;
+      document: {
+        [key: string]: unknown;
+      };
       /**
        * Format: int32
        * @description The revision these changes are based on.
@@ -691,7 +699,9 @@ export interface components {
       token: string;
     };
     Version: {
-      document: Record<string, never>;
+      document: {
+        [key: string]: unknown;
+      };
       /** Format: int32 */
       revision: number;
     };
@@ -1400,7 +1410,7 @@ export interface operations {
       };
     };
   };
-  mine: {
+  my_jams: {
     parameters: {
       query?: never;
       header?: never;
@@ -1419,7 +1429,7 @@ export interface operations {
       };
     };
   };
-  create: {
+  create_jam: {
     parameters: {
       query?: never;
       header?: never;
@@ -1458,7 +1468,7 @@ export interface operations {
       };
     };
   };
-  join: {
+  join_jam: {
     parameters: {
       query?: never;
       header?: never;
@@ -1489,7 +1499,7 @@ export interface operations {
       };
     };
   };
-  get: {
+  get_jam: {
     parameters: {
       query?: never;
       header?: never;
@@ -1518,7 +1528,7 @@ export interface operations {
       };
     };
   };
-  close: {
+  close_jam: {
     parameters: {
       query?: never;
       header?: never;
@@ -1545,7 +1555,7 @@ export interface operations {
       };
     };
   };
-  document: {
+  jam_document: {
     parameters: {
       query?: never;
       header?: never;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Cloud diagrams. Every save adds an immutable revision. A diagram that the
 //! caller may not see answers exactly like one that does not exist.
+
 use axum::{Json, extract::State, http::StatusCode};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -66,7 +67,7 @@ pub struct DiagramDetail {
     pub bookmarked: bool,
     pub updated_at: DateTime<Utc>,
     /// The arrangement in the Musical Sketch document format.
-    #[schema(value_type = Object)]
+    #[schema(value_type = HashMap<String, Value>)]
     pub document: Value,
 }
 
@@ -106,14 +107,14 @@ pub struct VersionSummary {
 #[derive(Serialize, ToSchema)]
 pub struct Version {
     pub revision: i32,
-    #[schema(value_type = Object)]
+    #[schema(value_type = HashMap<String, Value>)]
     pub document: Value,
 }
 
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CreateDiagram {
-    #[schema(value_type = Object)]
+    #[schema(value_type = HashMap<String, Value>)]
     pub document: Value,
 }
 
@@ -122,7 +123,7 @@ pub struct CreateDiagram {
 pub struct SaveDiagram {
     /// The revision these changes are based on.
     pub expected_revision: i32,
-    #[schema(value_type = Object)]
+    #[schema(value_type = HashMap<String, Value>)]
     pub document: Value,
 }
 

@@ -15,9 +15,12 @@ import example from '../../../../../fixtures/valid/full-song.json?raw';
 import { Notice } from '../../components/chrome';
 import { useKeyName } from '../../components/chord';
 import { KeyFields, MeterFields, TempoFields } from '../../components/music-fields';
+import { ShapeStrip } from '../../components/DiagramCard';
 import { SiteHeader } from '../../components/SiteHeader';
 import { db, insertDiagram, type LocalDiagram } from '../../store/db';
+import { useAccount, useFailureText } from '../account/session';
 import { downloadDiagram, importFile } from '../editor/files';
+import { AccountDiagrams, deleteFromAccount } from './AccountDiagrams';
 
 function useLocalDiagrams() {
   const [list, setList] = useState<LocalDiagram[] | 'error' | null>(null);
@@ -116,6 +119,9 @@ export function LibraryPage() {
     const now = new Date().toISOString();
     await open({ ...result.document, id: newId.diagram(), createdAt: now, updatedAt: now });
   };
+  const account = useAccount();
+  const failureText = useFailureText();
+  const inAccount = account !== null && removing?.cloud?.userId === account.id;
   const failed = () => setMessage(t('library.storageError'));
 
   return (
@@ -162,25 +168,7 @@ export function LibraryPage() {
                 className="relative rounded-lg border border-line bg-panel focus-within:ring-2 focus-within:ring-ink hover:border-ink"
               >
                 <Link to={`/d/${d.id}`} className="block p-4 pb-12 outline-none">
-                  {/* The song's own shape: sections in playing order, sized by length. */}
-                  <span aria-hidden className="mb-3 flex h-5 gap-0.5 overflow-hidden rounded">
-                    {(
-                      d.document.paths.find((p) => p.id === d.document.activePathId)?.steps ?? []
-                    ).map((step) => {
-                      const section = d.document.sections.find((s) => s.id === step.sectionId);
-                      return (
-                        section && (
-                          <span
-                            key={step.id}
-                            style={{
-                              flexGrow: section.measures,
-                              background: `var(--kind-${section.kind})`,
-                            }}
-                          />
-                        )
-                      );
-                    })}
-                  </span>
+                  <ShapeStrip doc={d.document} />
                   <span className="block truncate font-display text-lg font-semibold">
                     {d.title}
                   </span>
@@ -208,6 +196,9 @@ export function LibraryPage() {
             ))}
           </ul>
         )}
+        {Array.isArray(diagrams) && (
+          <AccountDiagrams local={diagrams} onError={(e) => setMessage(failureText(e))} />
+        )}
       </main>
       <NewDiagramDialog
         open={creating}
@@ -221,8 +212,23 @@ export function LibraryPage() {
         description={t('library.deleteHelp', { title: removing?.title })}
         closeLabel={t('common.close')}
       >
-        <div className="flex justify-end gap-2">
+        {inAccount && <p className="text-sm">{t('library.deleteInAccount')}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
           <Button onClick={() => setRemoving(null)}>{t('common.cancel')}</Button>
+          {removing && inAccount && (
+            <Button
+              variant="danger"
+              onClick={() => {
+                const { id } = removing;
+                setRemoving(null);
+                deleteFromAccount(id)
+                  .then(() => db.diagrams.delete(id))
+                  .catch((e: unknown) => setMessage(failureText(e)));
+              }}
+            >
+              {t('library.deleteEverywhere')}
+            </Button>
+          )}
           <Button
             variant="danger"
             onClick={() => {

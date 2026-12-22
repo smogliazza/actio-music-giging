@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+
 use axum::{Json, extract::State, http::StatusCode};
 use axum_extra::extract::cookie::CookieJar;
 use chrono::Utc;
@@ -43,7 +44,7 @@ pub struct JamView {
 #[derive(Serialize, ToSchema)]
 pub struct JamDocument {
     pub revision: i32,
-    #[schema(value_type = Object)]
+    #[schema(value_type = HashMap<String, Value>)]
     pub document: Value,
 }
 
@@ -132,7 +133,7 @@ async fn view(state: &Inner, id: Uuid, role: Role) -> ApiResult<JamView> {
 /// Start a Jam session for one of my arrangements
 ///
 /// The session stays on the current revision until the director activates another.
-#[utoipa::path(post, path = "/jams", tag = "jam", request_body = CreateJam, responses((status = 201, body = JamView), (status = 404, body = ErrorBody), (status = 409, body = ErrorBody)))]
+#[utoipa::path(post, path = "/jams", operation_id = "create_jam", tag = "jam", request_body = CreateJam, responses((status = 201, body = JamView), (status = 404, body = ErrorBody), (status = 409, body = ErrorBody)))]
 pub async fn create(
     State(state): State<AppState>,
     user: CurrentUser,
@@ -185,7 +186,7 @@ pub async fn create(
 }
 
 /// My running sessions
-#[utoipa::path(get, path = "/jams", tag = "jam", responses((status = 200, body = [JamView])))]
+#[utoipa::path(get, path = "/jams", operation_id = "my_jams", tag = "jam", responses((status = 200, body = [JamView])))]
 pub async fn mine(State(state): State<AppState>, user: CurrentUser) -> ApiResult<Json<Vec<JamView>>> {
     let ids = sqlx::query_scalar!(
         "SELECT id FROM jam_sessions WHERE director_id = $1 AND status = 'active' ORDER BY created_at DESC",
@@ -204,7 +205,7 @@ pub async fn mine(State(state): State<AppState>, user: CurrentUser) -> ApiResult
 ///
 /// Needs no account. Sets a cookie that is valid for this session only and
 /// can read but never control it.
-#[utoipa::path(post, path = "/jams/join", tag = "jam", request_body = JoinJam, responses((status = 200, body = JoinedJam), (status = 404, body = ErrorBody)))]
+#[utoipa::path(post, path = "/jams/join", operation_id = "join_jam", tag = "jam", request_body = JoinJam, responses((status = 200, body = JoinedJam), (status = 404, body = ErrorBody)))]
 pub async fn join(
     State(state): State<AppState>,
     ClientIp(ip): ClientIp,
@@ -245,14 +246,14 @@ pub async fn join(
 }
 
 /// Read a session I direct or have joined
-#[utoipa::path(get, path = "/jams/{id}", tag = "jam", params(("id" = Uuid, Path)), responses((status = 200, body = JamView), (status = 404, body = ErrorBody)))]
+#[utoipa::path(get, path = "/jams/{id}", operation_id = "get_jam", tag = "jam", params(("id" = Uuid, Path)), responses((status = 200, body = JamView), (status = 404, body = ErrorBody)))]
 pub async fn get(State(state): State<AppState>, jar: CookieJar, Path(id): Path<Uuid>) -> ApiResult<Json<JamView>> {
     let member = authorize(&state, id, &jar).await?;
     Ok(Json(view(&state, id, member.role).await?))
 }
 
 /// The arrangement at the revision that is active in the session
-#[utoipa::path(get, path = "/jams/{id}/document", tag = "jam", params(("id" = Uuid, Path)), responses((status = 200, body = JamDocument), (status = 404, body = ErrorBody)))]
+#[utoipa::path(get, path = "/jams/{id}/document", operation_id = "jam_document", tag = "jam", params(("id" = Uuid, Path)), responses((status = 200, body = JamDocument), (status = 404, body = ErrorBody)))]
 pub async fn document(
     State(state): State<AppState>,
     jar: CookieJar,
@@ -265,7 +266,7 @@ pub async fn document(
 }
 
 /// End a session for everyone
-#[utoipa::path(post, path = "/jams/{id}/close", tag = "jam", params(("id" = Uuid, Path)), responses((status = 204), (status = 404, body = ErrorBody)))]
+#[utoipa::path(post, path = "/jams/{id}/close", operation_id = "close_jam", tag = "jam", params(("id" = Uuid, Path)), responses((status = 204), (status = 404, body = ErrorBody)))]
 pub async fn close(State(state): State<AppState>, user: CurrentUser, Path(id): Path<Uuid>) -> ApiResult<StatusCode> {
     sqlx::query_scalar!("UPDATE jam_sessions SET status = 'closed', closed_at = now() WHERE id = $1 AND director_id = $2 AND status = 'active' RETURNING id", id, user.id)
         .fetch_one(&state.db)

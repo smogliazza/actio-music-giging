@@ -16,6 +16,7 @@ import {
   undo,
   useEditor,
 } from '../../store/editor';
+import { CloudButton, ConflictBanner } from './CloudPanel';
 import { ContextBar } from './ContextBar';
 import { downloadDiagram } from './files';
 import { GraphView } from './GraphView';
@@ -145,6 +146,7 @@ export function EditorPage() {
             label={t('editor.export')}
             onClick={() => downloadDiagram(doc)}
           />
+          <CloudButton doc={doc} />
           <span className="hidden sm:block">
             <ThemeToggle />
           </span>
@@ -177,6 +179,7 @@ export function EditorPage() {
           <Button onClick={() => void flush()}>{t('save.retry')}</Button>
         </div>
       )}
+      <ConflictBanner id={doc.id} />
       <ContextBar />
       <div className="flex justify-center border-b border-line bg-panel p-1.5 lg:hidden">
         <Segmented

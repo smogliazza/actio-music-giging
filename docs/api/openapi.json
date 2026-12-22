@@ -943,7 +943,7 @@
           "jam"
         ],
         "summary": "My running sessions",
-        "operationId": "mine",
+        "operationId": "my_jams",
         "responses": {
           "200": {
             "content": {
@@ -965,7 +965,7 @@
         ],
         "summary": "Start a Jam session for one of my arrangements",
         "description": "The session stays on the current revision until the director activates another.",
-        "operationId": "create",
+        "operationId": "create_jam",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1014,7 +1014,7 @@
         ],
         "summary": "Join a session as a performer",
         "description": "Needs no account. Sets a cookie that is valid for this session only and\ncan read but never control it.",
-        "operationId": "join",
+        "operationId": "join_jam",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1053,7 +1053,7 @@
           "jam"
         ],
         "summary": "Read a session I direct or have joined",
-        "operationId": "get",
+        "operationId": "get_jam",
         "parameters": [
           {
             "name": "id",
@@ -1093,7 +1093,7 @@
           "jam"
         ],
         "summary": "End a session for everyone",
-        "operationId": "close",
+        "operationId": "close_jam",
         "parameters": [
           {
             "name": "id",
@@ -1125,7 +1125,7 @@
           "jam"
         ],
         "summary": "The arrangement at the revision that is active in the session",
-        "operationId": "document",
+        "operationId": "jam_document",
         "parameters": [
           {
             "name": "id",
@@ -1344,7 +1344,11 @@
         ],
         "properties": {
           "document": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -1399,7 +1403,11 @@
           },
           "document": {
             "type": "object",
-            "description": "The arrangement in the Musical Sketch document format."
+            "description": "The arrangement in the Musical Sketch document format.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "id": {
             "type": "string",
@@ -1591,7 +1599,11 @@
         ],
         "properties": {
           "document": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "revision": {
             "type": "integer",
@@ -1739,7 +1751,11 @@
         ],
         "properties": {
           "document": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "expected_revision": {
             "type": "integer",
@@ -1811,7 +1827,11 @@
         ],
         "properties": {
           "document": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "revision": {
             "type": "integer",
