@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jam_sessions SET status = 'closed', closed_at = now()\n             WHERE status = 'active' AND last_activity_at < now() - interval '12 hours' RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "80ec743dc9ecb7deb0f5a3ba47b6b3e59ba42cfb4c65830f6089342551d86d41"
+}

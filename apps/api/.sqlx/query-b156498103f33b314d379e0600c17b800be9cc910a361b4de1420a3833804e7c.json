@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO users (id, email, display_name, google_subject, email_verified_at) VALUES ($1, $2, $3, $4, now())\n         ON CONFLICT (lower(email)) DO UPDATE SET\n           google_subject = excluded.google_subject,\n           password_hash = CASE WHEN users.email_verified_at IS NULL THEN NULL ELSE users.password_hash END,\n           display_name = CASE WHEN users.email_verified_at IS NULL THEN excluded.display_name ELSE users.display_name END,\n           email_verified_at = coalesce(users.email_verified_at, now())\n         WHERE users.google_subject IS NULL\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b156498103f33b314d379e0600c17b800be9cc910a361b4de1420a3833804e7c"
+}

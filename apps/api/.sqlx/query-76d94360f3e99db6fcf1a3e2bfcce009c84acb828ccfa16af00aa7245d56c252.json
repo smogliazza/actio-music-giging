@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM audit_log WHERE at < now() - interval '365 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "76d94360f3e99db6fcf1a3e2bfcce009c84acb828ccfa16af00aa7245d56c252"
+}

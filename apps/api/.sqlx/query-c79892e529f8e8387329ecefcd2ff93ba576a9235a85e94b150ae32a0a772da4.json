@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE diagrams SET current_revision = $2, updated_at = now(), title = $3, key_tonic = $4, key_mode = $5, bpm = $6,\n           meter = $7, genre = $8, style = $9, difficulty = $10, tags = $11, instruments = $12 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Float8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c79892e529f8e8387329ecefcd2ff93ba576a9235a85e94b150ae32a0a772da4"
+}

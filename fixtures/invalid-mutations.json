@@ -1,0 +1,41 @@
+[
+  { "name": "unknown field", "set": { "surprise": 1 } },
+  { "name": "unknown nested field", "set": { "sections.0.volume": 3 } },
+  { "name": "empty title", "set": { "title": "  " } },
+  { "name": "newer schema version", "set": { "schemaVersion": 2 } },
+  { "name": "id is not a uuid", "set": { "id": "abc" } },
+  { "name": "section id with markup", "set": { "sections.0.id": "<b>x</b>" } },
+  { "name": "tempo out of range", "set": { "tempo.bpm": 5000 } },
+  { "name": "meter denominator not a power of two", "set": { "meter.denominator": 6 } },
+  { "name": "grouping does not fill the bar", "set": { "meter.grouping": [2, 2, 2, 2] } },
+  { "name": "accidental out of range", "set": { "key.tonic.accidental": 3 } },
+  {
+    "name": "extension without a seventh",
+    "set": { "sections.0.events.0.chord.extension": 9, "sections.0.events.0.chord.seventh": null }
+  },
+  { "name": "negative event tick", "set": { "sections.0.events.0.at.tick": -1 } },
+  { "name": "fractional tick", "set": { "sections.0.events.0.at.tick": 0.5 } },
+  { "name": "event after the section ends", "set": { "sections.0.events.0.at.measure": 40 } },
+  { "name": "event beyond the barline", "set": { "sections.0.events.0.at.tick": 100000 } },
+  { "name": "connection to a missing section", "set": { "connections.0.to": "ghost" } },
+  {
+    "name": "forward cycle",
+    "set": { "connections.0.to": "intro", "connections.0.from": "outro" }
+  },
+  { "name": "repeat count on a forward link", "set": { "connections.0.times": 2 } },
+  { "name": "path skips the graph", "set": { "paths.0.steps.1.sectionId": "outro" } },
+  { "name": "path starts with a link", "set": { "paths.0.steps.0.via": "c-intro-verse" } },
+  { "name": "unknown active path", "set": { "activePathId": "ghost" } },
+  { "name": "unknown group", "set": { "sections.0.groupId": "ghost" } },
+  {
+    "name": "unknown custom scale",
+    "set": {
+      "sections.0.scale": {
+        "type": "custom",
+        "tonic": { "letter": "C", "accidental": 0 },
+        "customScaleId": "ghost"
+      }
+    }
+  },
+  { "name": "pickup longer than a bar", "set": { "sections.0.pickupTicks": 9000 } }
+]

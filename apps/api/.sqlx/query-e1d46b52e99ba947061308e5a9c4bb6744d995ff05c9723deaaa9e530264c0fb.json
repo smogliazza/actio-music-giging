@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM diagram_versions v WHERE diagram_id = $1 AND revision <= $2\n         AND NOT EXISTS (SELECT 1 FROM jam_sessions j WHERE j.diagram_id = v.diagram_id AND j.diagram_revision = v.revision AND j.status = 'active')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e1d46b52e99ba947061308e5a9c4bb6744d995ff05c9723deaaa9e530264c0fb"
+}

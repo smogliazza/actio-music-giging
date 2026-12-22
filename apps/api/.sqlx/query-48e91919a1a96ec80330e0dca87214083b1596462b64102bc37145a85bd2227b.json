@@ -1,0 +1,116 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.current_revision, d.visibility, d.share_token, d.updated_at, u.display_name, v.document,\n             coalesce(d.owner_id = $3, false) AS \"is_owner!\",\n             EXISTS (SELECT 1 FROM bookmarks WHERE diagram_id = d.id AND user_id = $3) AS \"bookmarked!\"\n           FROM diagrams d\n           JOIN users u ON u.id = d.owner_id\n           JOIN diagram_versions v ON v.diagram_id = d.id AND v.revision = d.current_revision\n           WHERE (d.id = $1 AND (d.owner_id = $3 OR d.visibility = 'public')) OR d.share_token = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "current_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "current_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "visibility",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "visibility"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "share_token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "share_token"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "document",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "diagram_versions",
+            "name": "document"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_owner!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "bookmarked!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "48e91919a1a96ec80330e0dca87214083b1596462b64102bc37145a85bd2227b"
+}

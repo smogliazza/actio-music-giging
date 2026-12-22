@@ -1,0 +1,117 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/bricolage-grotesque';
+@source '../../../packages/ui/src';
+
+@custom-variant dark (&:where([data-theme='dark'] *, [data-theme='dark']));
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Atkinson Hyperlegible Next Variable', sans-serif;
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-playhead: var(--playhead);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+}
+
+/* Section colours are a secondary cue: every section also shows its name. */
+:root {
+  color-scheme: light;
+  --canvas: #e9edf1;
+  --panel: #fbfcfd;
+  --sunken: #dfe5eb;
+  --ink: #1b2430;
+  --muted: #55626f;
+  --line: #c5ced8;
+  --playhead: #c8371f;
+  --danger: #b3261e;
+  --ok: #1d6b45;
+  --kind-intro: #8fb8c9;
+  --kind-verse: #9db4e0;
+  --kind-chorus: #f0b45b;
+  --kind-bridge: #c6a2dc;
+  --kind-interlude: #a9c6a0;
+  --kind-instrumental: #e59a8b;
+  --kind-outro: #a8b0bb;
+  --kind-custom: #cdbf8f;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #11171e;
+  --panel: #1a222c;
+  --sunken: #242e3a;
+  --ink: #eef2f6;
+  --muted: #a3b0be;
+  --line: #394654;
+  --playhead: #ff7257;
+  --danger: #e5675c;
+  --ok: #6fcf9a;
+  --kind-intro: #3f6c7f;
+  --kind-verse: #46619c;
+  --kind-chorus: #93651a;
+  --kind-bridge: #6d4a86;
+  --kind-interlude: #4a6f42;
+  --kind-instrumental: #8f4a3d;
+  --kind-outro: #4e5865;
+  --kind-custom: #6f6334;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  button,
+  select,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--playhead);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--muted);
+  --xy-edge-label-background-color: var(--panel);
+  --xy-edge-label-color: var(--ink);
+  --xy-handle-background-color: var(--ink);
+  --xy-handle-border-color: var(--panel);
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--sunken);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__handle {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--ink);
+}

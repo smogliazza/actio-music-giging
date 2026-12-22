@@ -1,0 +1,223 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.title, u.display_name AS creator, d.key_tonic, d.key_mode, d.bpm, d.meter, d.genre, d.style,\n             d.difficulty, d.tags, d.instruments, d.visibility, d.current_revision AS revision, d.updated_at,\n             b.count AS \"bookmark_count!\",\n             EXISTS (SELECT 1 FROM bookmarks WHERE diagram_id = d.id AND user_id = $2) AS \"bookmarked!\"\n           FROM diagrams d\n           JOIN users u ON u.id = d.owner_id\n           CROSS JOIN LATERAL (SELECT count(*) FROM bookmarks WHERE diagram_id = d.id) b\n           WHERE CASE $1::text\n               WHEN 'mine' THEN d.owner_id = $2\n               WHEN 'bookmarks' THEN d.visibility = 'public' AND EXISTS (SELECT 1 FROM bookmarks WHERE diagram_id = d.id AND user_id = $2)\n               ELSE d.visibility = 'public' END\n             AND ($3::text IS NULL OR d.title ILIKE $3 OR u.display_name ILIKE $3 OR d.genre ILIKE $3 OR d.style ILIKE $3\n                  OR EXISTS (SELECT 1 FROM unnest(d.tags) t WHERE t ILIKE $3))\n             AND ($4::text IS NULL OR d.key_tonic = $4)\n             AND ($5::text IS NULL OR d.key_mode = $5)\n             AND ($6::text IS NULL OR d.meter = $6)\n             AND ($7::text IS NULL OR d.difficulty = $7)\n             AND ($8::text IS NULL OR d.genre ILIKE $8 OR d.style ILIKE $8)\n             AND ($9::text IS NULL OR EXISTS (SELECT 1 FROM unnest(d.instruments) i WHERE i ILIKE $9))\n             AND ($10::float8 IS NULL OR d.bpm >= $10)\n             AND ($11::float8 IS NULL OR d.bpm <= $11)\n           ORDER BY CASE WHEN $12 THEN b.count END DESC NULLS LAST,\n             CASE WHEN $1 = 'catalog' THEN d.published_at ELSE d.updated_at END DESC, d.id\n           LIMIT $13 OFFSET $14",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "creator",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key_tonic",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "key_tonic"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "key_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "key_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "bpm",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "bpm"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "meter",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "meter"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "genre",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "genre"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "style",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "style"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "difficulty",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "difficulty"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "tags",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "tags"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "instruments",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "instruments"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "visibility",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "visibility"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "current_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "bookmark_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "bookmarked!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Float8",
+        "Float8",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "d2953c49fc4447329a65db1eb86dc26d37fac142af13062885aa52377366523d"
+}

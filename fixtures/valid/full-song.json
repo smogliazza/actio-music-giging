@@ -1,0 +1,840 @@
+{
+  "format": "musical-sketch",
+  "schemaVersion": 1,
+  "id": "3f0f6c0e-5f5b-4a8f-9d3e-2b7c1a9e4d10",
+  "revision": 0,
+  "title": "Late Train Home",
+  "createdAt": "2026-12-22T10:00:00.000Z",
+  "updatedAt": "2026-12-22T10:00:00.000Z",
+  "key": {
+    "tonic": {
+      "letter": "A",
+      "accidental": 0
+    },
+    "mode": "minor"
+  },
+  "tempo": {
+    "bpm": 96,
+    "unit": "quarter"
+  },
+  "meter": {
+    "numerator": 4,
+    "denominator": 4,
+    "grouping": null
+  },
+  "swing": null,
+  "notes": "Reference arrangement used by the tests and the starter example.",
+  "metadata": {
+    "genre": "Soul",
+    "style": "",
+    "instruments": ["Keys", "Bass", "Drums"],
+    "difficulty": "intermediate",
+    "tags": ["example"]
+  },
+  "provenance": null,
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Hook"
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "kind": "intro",
+      "measures": 4,
+      "pickupTicks": 960,
+      "key": null,
+      "tempo": null,
+      "meter": null,
+      "scale": null,
+      "notes": "",
+      "groupId": null,
+      "layout": {
+        "x": 0,
+        "y": 0
+      },
+      "events": [
+        {
+          "id": "e1",
+          "kind": "chord",
+          "at": {
+            "measure": 0,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "A",
+              "accidental": 0
+            },
+            "quality": "minor",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e2",
+          "kind": "chord",
+          "at": {
+            "measure": 2,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "F",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": "major",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "m1",
+          "kind": "marker",
+          "at": {
+            "measure": 3,
+            "tick": 2880
+          },
+          "marker": "cue",
+          "label": "Drums in"
+        }
+      ]
+    },
+    {
+      "id": "verse",
+      "name": "Verse",
+      "kind": "verse",
+      "measures": 8,
+      "pickupTicks": 0,
+      "key": null,
+      "tempo": null,
+      "meter": null,
+      "scale": null,
+      "notes": "",
+      "groupId": null,
+      "layout": {
+        "x": 260,
+        "y": 0
+      },
+      "events": [
+        {
+          "id": "e3",
+          "kind": "chord",
+          "at": {
+            "measure": 0,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "A",
+              "accidental": 0
+            },
+            "quality": "minor",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": {
+              "type": "library",
+              "tonic": {
+                "letter": "A",
+                "accidental": 0
+              },
+              "scaleId": "dorian"
+            },
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e4",
+          "kind": "chord",
+          "at": {
+            "measure": 2,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "D",
+              "accidental": 0
+            },
+            "quality": "minor",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e5",
+          "kind": "chord",
+          "at": {
+            "measure": 4,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "G",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e6",
+          "kind": "chord",
+          "at": {
+            "measure": 6,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "C",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": "major",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e7",
+          "kind": "chord",
+          "at": {
+            "measure": 7,
+            "tick": 1920
+          },
+          "chord": {
+            "root": {
+              "letter": "E",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": ["#9"],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "chorus",
+      "name": "Chorus",
+      "kind": "chorus",
+      "measures": 8,
+      "pickupTicks": 0,
+      "key": null,
+      "tempo": null,
+      "meter": null,
+      "scale": null,
+      "notes": "",
+      "groupId": "g1",
+      "layout": {
+        "x": 520,
+        "y": 0
+      },
+      "events": [
+        {
+          "id": "e8",
+          "kind": "chord",
+          "at": {
+            "measure": 0,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "F",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": "major",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e9",
+          "kind": "chord",
+          "at": {
+            "measure": 2,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "G",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": null,
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": {
+              "letter": "F",
+              "accidental": 0
+            },
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e10",
+          "kind": "chord",
+          "at": {
+            "measure": 4,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "E",
+              "accidental": 0
+            },
+            "quality": "minor",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e11",
+          "kind": "chord",
+          "at": {
+            "measure": 6,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "A",
+              "accidental": 0
+            },
+            "quality": "minor",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "i1",
+          "kind": "instruction",
+          "at": {
+            "measure": 0,
+            "tick": 0
+          },
+          "text": "Open up, full band"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "kind": "bridge",
+      "measures": 6,
+      "pickupTicks": 0,
+      "key": {
+        "tonic": {
+          "letter": "E",
+          "accidental": 0
+        },
+        "mode": "minor"
+      },
+      "tempo": null,
+      "meter": {
+        "numerator": 3,
+        "denominator": 4,
+        "grouping": null
+      },
+      "scale": {
+        "type": "custom",
+        "tonic": {
+          "letter": "E",
+          "accidental": 0
+        },
+        "customScaleId": "hijaz"
+      },
+      "notes": "",
+      "groupId": null,
+      "layout": {
+        "x": 520,
+        "y": 180
+      },
+      "events": [
+        {
+          "id": "e12",
+          "kind": "chord",
+          "at": {
+            "measure": 0,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "B",
+              "accidental": 0
+            },
+            "quality": "diminished",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e13",
+          "kind": "chord",
+          "at": {
+            "measure": 1,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "E",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": false,
+            "seventh": "minor",
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e14",
+          "kind": "chord",
+          "at": {
+            "measure": 2,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "C",
+              "accidental": 0
+            },
+            "quality": "sus4",
+            "sixth": false,
+            "seventh": null,
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "t1",
+          "kind": "tempo",
+          "at": {
+            "measure": 2,
+            "tick": 0
+          },
+          "tempo": {
+            "bpm": 84,
+            "unit": "quarter"
+          }
+        },
+        {
+          "id": "b1",
+          "kind": "meter",
+          "at": {
+            "measure": 4,
+            "tick": 0
+          },
+          "meter": {
+            "numerator": 7,
+            "denominator": 8,
+            "grouping": [2, 2, 3]
+          }
+        },
+        {
+          "id": "p1",
+          "kind": "phrase",
+          "at": {
+            "measure": 0,
+            "tick": 480
+          },
+          "name": "Rising line",
+          "detail": "Starts on the off-beat",
+          "durationTicks": 3840
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "name": "Outro",
+      "kind": "outro",
+      "measures": 4,
+      "pickupTicks": 0,
+      "key": null,
+      "tempo": null,
+      "meter": null,
+      "scale": null,
+      "notes": "",
+      "groupId": null,
+      "layout": {
+        "x": 780,
+        "y": 0
+      },
+      "events": [
+        {
+          "id": "e15",
+          "kind": "chord",
+          "at": {
+            "measure": 0,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "F",
+              "accidental": 0
+            },
+            "quality": "major",
+            "sixth": true,
+            "seventh": null,
+            "extension": null,
+            "alterations": [],
+            "additions": [9],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "e16",
+          "kind": "chord",
+          "at": {
+            "measure": 2,
+            "tick": 0
+          },
+          "chord": {
+            "root": {
+              "letter": "A",
+              "accidental": 0
+            },
+            "quality": "minor",
+            "sixth": false,
+            "seventh": null,
+            "extension": null,
+            "alterations": [],
+            "additions": [],
+            "omissions": [],
+            "bass": null,
+            "function": null
+          },
+          "durationTicks": null,
+          "scales": {
+            "primary": null,
+            "alternatives": []
+          }
+        },
+        {
+          "id": "m2",
+          "kind": "marker",
+          "at": {
+            "measure": 3,
+            "tick": 2880
+          },
+          "marker": "stop",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-intro-verse",
+      "from": "intro",
+      "to": "verse",
+      "kind": "next",
+      "label": "",
+      "times": null,
+      "condition": ""
+    },
+    {
+      "id": "c-verse-chorus",
+      "from": "verse",
+      "to": "chorus",
+      "kind": "next",
+      "label": "",
+      "times": null,
+      "condition": ""
+    },
+    {
+      "id": "c-chorus-verse",
+      "from": "chorus",
+      "to": "verse",
+      "kind": "return",
+      "label": "",
+      "times": 1,
+      "condition": ""
+    },
+    {
+      "id": "c-chorus-bridge",
+      "from": "chorus",
+      "to": "bridge",
+      "kind": "branch",
+      "label": "Long version",
+      "times": null,
+      "condition": "If the solo keeps going"
+    },
+    {
+      "id": "c-bridge-chorus",
+      "from": "bridge",
+      "to": "chorus",
+      "kind": "return",
+      "label": "",
+      "times": 1,
+      "condition": ""
+    },
+    {
+      "id": "c-chorus-chorus",
+      "from": "chorus",
+      "to": "chorus",
+      "kind": "repeat",
+      "label": "",
+      "times": 2,
+      "condition": ""
+    },
+    {
+      "id": "c-chorus-outro",
+      "from": "chorus",
+      "to": "outro",
+      "kind": "next",
+      "label": "",
+      "times": null,
+      "condition": ""
+    }
+  ],
+  "paths": [
+    {
+      "id": "short",
+      "name": "Short version",
+      "steps": [
+        {
+          "id": "short-0",
+          "sectionId": "intro",
+          "via": null
+        },
+        {
+          "id": "short-1",
+          "sectionId": "verse",
+          "via": "c-intro-verse"
+        },
+        {
+          "id": "short-2",
+          "sectionId": "chorus",
+          "via": "c-verse-chorus"
+        },
+        {
+          "id": "short-3",
+          "sectionId": "verse",
+          "via": "c-chorus-verse"
+        },
+        {
+          "id": "short-4",
+          "sectionId": "chorus",
+          "via": "c-verse-chorus"
+        },
+        {
+          "id": "short-5",
+          "sectionId": "outro",
+          "via": "c-chorus-outro"
+        }
+      ]
+    },
+    {
+      "id": "long",
+      "name": "With bridge",
+      "steps": [
+        {
+          "id": "long-0",
+          "sectionId": "intro",
+          "via": null
+        },
+        {
+          "id": "long-1",
+          "sectionId": "verse",
+          "via": "c-intro-verse"
+        },
+        {
+          "id": "long-2",
+          "sectionId": "chorus",
+          "via": "c-verse-chorus"
+        },
+        {
+          "id": "long-3",
+          "sectionId": "verse",
+          "via": "c-chorus-verse"
+        },
+        {
+          "id": "long-4",
+          "sectionId": "chorus",
+          "via": "c-verse-chorus"
+        },
+        {
+          "id": "long-5",
+          "sectionId": "bridge",
+          "via": "c-chorus-bridge"
+        },
+        {
+          "id": "long-6",
+          "sectionId": "chorus",
+          "via": "c-bridge-chorus"
+        },
+        {
+          "id": "long-7",
+          "sectionId": "chorus",
+          "via": "c-chorus-chorus"
+        },
+        {
+          "id": "long-8",
+          "sectionId": "outro",
+          "via": "c-chorus-outro"
+        }
+      ]
+    }
+  ],
+  "activePathId": "short",
+  "customScales": [
+    {
+      "id": "hijaz",
+      "name": "Hijaz",
+      "degrees": ["1", "b2", "3", "4", "5", "b6", "b7"]
+    }
+  ]
+}
