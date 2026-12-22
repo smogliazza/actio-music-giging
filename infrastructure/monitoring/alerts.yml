@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+groups:
+  - name: musical-sketch
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 2m
+      - alert: ServerErrors
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.02
+        for: 5m
+      - alert: SlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m

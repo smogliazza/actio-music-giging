@@ -16,7 +16,10 @@ import {
   Position,
   ReactFlow,
   getBezierPath,
+  useNodesInitialized,
   useNodesState,
+  useReactFlow,
+  useViewportStore,
   type Connection as FlowConnection,
   type Edge,
   type EdgeProps,
@@ -24,7 +27,7 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChordText, useKeyName, useNotation } from '../../components/chord';
 import { useGlance } from '../../playback/player';
@@ -128,8 +131,24 @@ function RouteLine(props: EdgeProps<RouteEdge>) {
 const nodeTypes = { section: SectionCard };
 const edgeTypes = { route: RouteLine };
 
+const FIT = { padding: '32px', maxZoom: 1 } as const;
+
+/** Keeps the whole graph in view while the pane changes size. */
+function KeepFitted() {
+  const { fitView } = useReactFlow();
+  const measured = useNodesInitialized();
+  const width = useViewportStore((s) => s.width);
+  const height = useViewportStore((s) => s.height);
+  useEffect(() => {
+    if (measured && width && height) void fitView(FIT);
+  }, [fitView, measured, width, height]);
+  return null;
+}
+
 export function GraphView({ onConnectError }: { onConnectError: (message: string) => void }) {
   const { t } = useTranslation();
+  // Until someone pans or zooms, the view belongs to us.
+  const [moved, setMoved] = useState(false);
   const doc = useEditor((s) => s.doc);
   const selection = useEditor((s) => s.selection);
   const playing = useGlance();
@@ -239,12 +258,15 @@ export function GraphView({ onConnectError }: { onConnectError: (message: string
       multiSelectionKeyCode={null}
       minZoom={0.2}
       maxZoom={1.6}
-      fitView
-      fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+      // Moves made by code have no event.
+      onMoveStart={(event) => {
+        if (event) setMoved(true);
+      }}
       aria-label={t('graph.title')}
     >
       <Background gap={26} color="var(--line)" />
-      <Controls showInteractive={false} />
+      <Controls showInteractive={false} fitViewOptions={FIT} />
+      {!moved && <KeepFitted />}
     </ReactFlow>
   );
 }

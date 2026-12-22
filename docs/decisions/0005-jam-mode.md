@@ -11,8 +11,8 @@ Status: accepted. The audio boundary is non-negotiable per the specification.
   missed earlier ones.
 - Clients extrapolate the playhead from the last anchor, using server time estimated from ping
   round trips. The director re-anchors every few seconds. This is best-effort visual guidance.
-- Reconnecting clients send the last sequence they saw. They receive the missing events if the
-  server still holds them, otherwise a snapshot.
+- Reconnecting or lagging clients receive a snapshot instead of a replay of missed events. Because
+  every event holds the complete state, a replay could tell them nothing more.
 - State is written to PostgreSQL before it is broadcast, so a server restart loses nothing accepted.
 - **Joining (owner's decision, 2026-12-22):** the director needs an account; performers join as
   guests with a session code and a display name. They get an HttpOnly, session-scoped, read-only

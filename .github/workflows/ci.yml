@@ -22,3 +22,45 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+  api:
+    runs-on: ubuntu-latest
+    services: &postgres
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: sketch, POSTGRES_PASSWORD: sketch, POSTGRES_DB: sketch_dev }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U sketch" --health-interval 2s --health-retries 20
+    env: &database
+      DATABASE_URL: postgres://sketch:sketch@127.0.0.1/sketch_dev
+      SQLX_OFFLINE: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+  e2e:
+    runs-on: ubuntu-latest
+    services: *postgres
+    env: *database
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @musical-sketch/web exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: cargo build --locked
+      - run: pnpm e2e
+      # The database now holds real rows, which makes this a meaningful check.
+      - run: sh infrastructure/scripts/test-restore.sh
+        env: { PGHOST: 127.0.0.1, PGUSER: sketch, PGPASSWORD: sketch, PGDATABASE: sketch_dev }
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/docker/api.Dockerfile .
+      - run: docker build -f infrastructure/docker/web.Dockerfile .

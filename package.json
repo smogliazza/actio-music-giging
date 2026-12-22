@@ -17,6 +17,7 @@
     "format:check": "prettier --check . --cache",
     "test": "vitest run",
     "e2e": "pnpm --filter @musical-sketch/web e2e",
+    "api:document": "cargo run -q -- openapi > docs/api/openapi.json",
     "api:types": "openapi-typescript docs/api/openapi.json -o packages/shared-types/src/generated/api.ts && prettier --write packages/shared-types/src/generated/api.ts"
   },
   "devDependencies": {

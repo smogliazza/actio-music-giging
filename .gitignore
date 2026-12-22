@@ -10,3 +10,4 @@ test-results/
 playwright-report/
 .outbox/
 .DS_Store
+backups/

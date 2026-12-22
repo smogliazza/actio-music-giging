@@ -8,9 +8,11 @@ Status: accepted
   hash is stored, so a database leak does not expose live sessions.
 - CSRF: state-changing requests must carry an allowed `Origin` and an `X-Requested-With` header,
   which a cross-site form cannot set. This adds to SameSite rather than relying on it.
-- A Google identity is linked to an existing password account only if that account's email address
-  is already verified. Otherwise somebody could pre-register another person's address and keep
-  access.
+- A Google identity is linked to an account with the same address. If that address was never
+  verified, the account's password is discarded first. Otherwise somebody could pre-register another
+  person's address and keep access.
+- For the same reason, confirming an email address does not sign anyone in: the owner has to know
+  the password, and can replace a planted one with a reset.
 - **Unlisted links use a separate random token, not the diagram ID.** Copies publish their source ID
   as provenance, so an ID-based link would leak. Making a diagram private revokes the token.
 - Requests for a resource the caller may not see return 404, the same as a missing one.

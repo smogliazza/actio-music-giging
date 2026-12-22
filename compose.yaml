@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: Apache-2.0
+# Settings come from .env; see .env.example and docs/self-hosting.md.
+name: musical-sketch
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sketch_owner
+      POSTGRES_DB: sketch
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?set it in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./infrastructure/postgres/roles.sh:/docker-entrypoint-initdb.d/roles.sh:ro
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U sketch_owner -d sketch]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    image: musical-sketch-api
+    command: [migrate]
+    environment:
+      DATABASE_URL: postgres://sketch_owner:${OWNER_DB_PASSWORD}@db/sketch
+    networks: [data]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    image: musical-sketch-api
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      DATABASE_URL: postgres://sketch_app:${APP_DB_PASSWORD}@db/sketch
+      LISTEN: 0.0.0.0:8080
+      METRICS_LISTEN: 0.0.0.0:9090
+      PUBLIC_URL: https://${SITE_ADDRESS:?set it in .env}
+      TRUST_PROXY: 'true'
+      SMTP_URL: ${SMTP_URL:?set it in .env}
+      MAIL_FROM: ${MAIL_FROM:?set it in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    # `edge` also gives the API its way out to the mail server and Google.
+    networks: [data, edge, metrics]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ., dockerfile: infrastructure/docker/web.Dockerfile }
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes: [caddy:/data]
+    networks: [edge]
+    depends_on: [api]
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: sketch_owner
+      PGDATABASE: sketch
+      PGPASSWORD: ${OWNER_DB_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./infrastructure/scripts:/scripts:ro
+      - ${BACKUP_DIRECTORY:-./backups}:/backups
+    command:
+      [
+        sh,
+        -c,
+        'while true; do sh /scripts/backup.sh || echo "BACKUP FAILED" >&2; sleep 86400; done',
+      ]
+    networks: [data]
+    depends_on:
+      db: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infrastructure/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    networks: [metrics]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+    # Reach it through an SSH tunnel. It is not meant to face the internet.
+    ports: ['127.0.0.1:3000:3000']
+    volumes:
+      - ./infrastructure/monitoring/grafana.yml:/etc/grafana/provisioning/datasources/sketch.yml:ro
+      - ./infrastructure/monitoring/dashboards.yml:/etc/grafana/provisioning/dashboards/sketch.yml:ro
+      - ./infrastructure/monitoring/dashboards:/dashboards:ro
+      - grafana:/var/lib/grafana
+    networks: [metrics, edge]
+
+networks:
+  data: { internal: true }
+  metrics: { internal: true }
+  edge: {}
+volumes: { db: {}, caddy: {}, prometheus: {}, grafana: {} }

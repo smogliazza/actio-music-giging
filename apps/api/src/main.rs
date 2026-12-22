@@ -5,9 +5,12 @@ use anyhow::{Context, bail};
 use axum::{Router, routing::get};
 use metrics_exporter_prometheus::PrometheusBuilder;
 use musical_sketch_api::{MIGRATOR, config, housekeeping, http, state};
+use opentelemetry::trace::TracerProvider;
+use opentelemetry_otlp::SpanExporter;
+use opentelemetry_sdk::{Resource, trace::SdkTracerProvider};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -29,8 +32,7 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn serve() -> anyhow::Result<()> {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
-    tracing_subscriber::fmt().json().with_env_filter(filter).init();
+    let traces = start_logging()?;
     let config = config::Config::from_env()?;
     let db = PgPoolOptions::new()
         .max_connections(20)
@@ -75,5 +77,26 @@ async fn serve() -> anyhow::Result<()> {
             }
         })
         .await?;
+    if let Some(traces) = traces {
+        traces.shutdown().context("could not send the last traces")?;
+    }
     Ok(())
+}
+
+/// JSON logs always. Traces too, when an OpenTelemetry collector is configured.
+fn start_logging() -> anyhow::Result<Option<SdkTracerProvider>> {
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+    let registry = tracing_subscriber::registry().with(filter).with(tracing_subscriber::fmt::layer().json());
+    if std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT").unwrap_or_default().is_empty() {
+        registry.init();
+        return Ok(None);
+    }
+    // The exporter reads its address and sampling from the standard OTEL_* variables.
+    let exporter = SpanExporter::builder().with_http().build()?;
+    let provider = SdkTracerProvider::builder()
+        .with_resource(Resource::builder().with_service_name("musical-sketch-api").build())
+        .with_batch_exporter(exporter)
+        .build();
+    registry.with(tracing_opentelemetry::layer().with_tracer(provider.tracer("musical-sketch-api"))).init();
+    Ok(Some(provider))
 }
