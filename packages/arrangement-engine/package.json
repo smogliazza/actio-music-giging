@@ -1,0 +1,18 @@
+{
+  "name": "@musical-sketch/arrangement-engine",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@musical-sketch/music-engine": "workspace:*",
+    "@musical-sketch/shared-types": "workspace:*",
+    "@musical-sketch/timeline-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@musical-sketch/notation-engine": "workspace:*"
+  }
+}
