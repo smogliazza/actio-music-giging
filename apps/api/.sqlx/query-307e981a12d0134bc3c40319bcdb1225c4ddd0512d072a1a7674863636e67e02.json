@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.diagram_id, j.diagram_revision, j.sequence, j.state_version, j.state AS \"state: Json<JamState>\",\n                     j.director_id, u.display_name\n                   FROM jam_sessions j JOIN users u ON u.id = j.director_id WHERE j.id = $1 AND j.status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "diagram_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "diagram_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "diagram_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "diagram_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "sequence",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "sequence"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "state_version",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "state_version"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "state: Json<JamState>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "director_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "director_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "307e981a12d0134bc3c40319bcdb1225c4ddd0512d072a1a7674863636e67e02"
+}

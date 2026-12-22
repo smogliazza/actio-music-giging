@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO oauth_flows (state_hash, nonce, pkce_verifier, expires_at) VALUES ($1, $2, $3, now() + interval '10 minutes')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c49ea143696f2891ac5e5206793a94286506a108c5fd10ee435859e9f288f531"
+}

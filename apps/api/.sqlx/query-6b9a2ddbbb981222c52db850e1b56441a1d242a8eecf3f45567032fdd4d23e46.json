@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM users WHERE email_verified_at IS NULL AND created_at < now() - interval '7 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "6b9a2ddbbb981222c52db850e1b56441a1d242a8eecf3f45567032fdd4d23e46"
+}

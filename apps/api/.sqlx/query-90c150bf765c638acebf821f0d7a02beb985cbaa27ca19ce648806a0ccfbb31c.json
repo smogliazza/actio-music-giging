@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE diagrams SET visibility = $3, share_token = $4,\n           published_at = CASE WHEN $3 = 'public' THEN coalesce(published_at, now()) ELSE published_at END\n         WHERE id = $1 AND owner_id = $2 RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "90c150bf765c638acebf821f0d7a02beb985cbaa27ca19ce648806a0ccfbb31c"
+}

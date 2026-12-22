@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.code, j.diagram_id, j.diagram_revision, d.title, u.display_name FROM jam_sessions j\n         JOIN diagrams d ON d.id = j.diagram_id JOIN users u ON u.id = j.director_id WHERE j.id = $1 AND j.status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "diagram_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "diagram_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "diagram_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "jam_sessions",
+            "name": "diagram_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diagrams",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "32ab04f21e1fa9f14023c7af95b480a251f239f42f325d7713726c45760efb5d"
+}

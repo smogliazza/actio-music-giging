@@ -44,7 +44,6 @@ export const JAM_EVENT_TYPES = [
   'loop.change',
   'tempo.change',
   'revision.activate',
-  'session.closed',
 ] as const;
 
 export const JamEnvelope = z.strictObject({
@@ -102,8 +101,8 @@ export type JamCommand =
   | { type: 'transport.seek'; position: JamPosition }
   | { type: 'transport.position'; position: JamPosition }
   | { type: 'section.change'; step_index: number }
-  | { type: 'path.change'; path_id: string }
-  | { type: 'loop.change'; loop: JamLoop | null }
+  | { type: 'path.change'; path_id: string; position: JamPosition }
+  | { type: 'loop.change'; loop: JamLoop | null; position: JamPosition }
   | { type: 'tempo.change'; tempo_scale: number; position: JamPosition }
   | { type: 'revision.activate'; revision: number; path_id: string; position: JamPosition };
 
