@@ -2,6 +2,7 @@
 import {
   CLICK_SOUNDS,
   PAD_SOUNDS,
+  SampleError,
   type ChannelName,
   type OutputDevice,
 } from '@musical-sketch/audio-engine';
@@ -9,6 +10,7 @@ import { makeChord, voiceChord } from '@musical-sketch/music-engine';
 import { Button, Field, IconButton, Popover, Select, Slider, Switch, cx } from '@musical-sketch/ui';
 import {
   Drum,
+  FileUp,
   Pause,
   Play,
   Repeat,
@@ -16,9 +18,10 @@ import {
   SkipForward,
   SlidersHorizontal,
   Square,
+  Trash2,
   Waves,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChordText, useNotation } from '../../components/chord';
 import {
@@ -33,6 +36,7 @@ import {
   useGlance,
   usePlayer,
 } from '../../playback/player';
+import { deleteSample, importSample, setSampleRoot, useSamples } from '../../store/samples';
 import {
   updateSettings,
   useSettings,
@@ -44,6 +48,10 @@ import {
 const SUBDIVISIONS: Subdivision[] = ['none', 'eighth', 'triplet', 'sixteenth'];
 const PAD_MODES: PadMode[] = ['chord', 'section', 'continuous', 'manual'];
 const ACCENTS: AccentLevel[] = ['accent', 'beat', 'silent'];
+
+const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+/** C1 to C7. */
+const ROOTS = Array.from({ length: 73 }, (_, i) => 24 + i);
 
 const pick = <T extends string>(list: readonly T[], value: string, fallback: T) =>
   list.find((v) => v === value) ?? fallback;
@@ -149,6 +157,10 @@ function PadPanel() {
   const doc = usePlayer((s) => s.doc);
   const glance = useGlance();
   const [held, setHeld] = useState(false);
+  const samples = useSamples();
+  const sample = samples.find((s) => s.id === pad.sampleId);
+  const file = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const patch = (change: Partial<typeof pad>) => updateSettings({ pad: { ...pad, ...change } });
   useEffect(() => () => engine.releasePad(), []);
   const chord =
@@ -170,13 +182,84 @@ function PadPanel() {
         {(p) => (
           <Select
             {...p}
-            value={pad.sound}
-            onChange={(e) => patch({ sound: pick(PAD_SOUNDS, e.target.value, 'warm') })}
+            value={sample?.id ?? pad.sound}
+            onChange={(e) => {
+              const { value } = e.target;
+              const imported = samples.some((s) => s.id === value);
+              patch(
+                imported
+                  ? { sampleId: value }
+                  : { sampleId: undefined, sound: pick(PAD_SOUNDS, value, 'warm') },
+              );
+            }}
           >
             <Options values={PAD_SOUNDS} prefix="padSound" />
+            {samples.length > 0 && (
+              <optgroup label={t('sample.group')}>
+                {samples.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </Select>
         )}
       </Field>
+      {sample && (
+        <div className="flex items-end gap-2">
+          <div className="flex-1">
+            <Field label={t('sample.root')} hint={t('sample.rootHint')}>
+              {(p) => (
+                <Select
+                  {...p}
+                  value={sample.root}
+                  onChange={(e) => void setSampleRoot(sample.id, Number(e.target.value))}
+                >
+                  {ROOTS.map((note) => (
+                    <option key={note} value={note}>
+                      {NOTE_NAMES[note % 12]}
+                      {Math.floor(note / 12) - 1}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </div>
+          <IconButton
+            icon={Trash2}
+            label={t('sample.delete', { name: sample.name })}
+            className="self-center"
+            onClick={() => void deleteSample(sample.id)}
+          />
+        </div>
+      )}
+      <Button onClick={() => file.current?.click()}>
+        <FileUp aria-hidden size={16} /> {t('sample.import')}
+      </Button>
+      <input
+        ref={file}
+        type="file"
+        accept="audio/*"
+        hidden
+        data-testid="import-sound"
+        onChange={(e) => {
+          const chosen = e.target.files?.[0];
+          e.target.value = '';
+          if (!chosen) return;
+          setProblem(null);
+          importSample(chosen).catch((error: unknown) =>
+            setProblem(error instanceof SampleError ? error.code : 'storage'),
+          );
+        }}
+      />
+      {problem ? (
+        <p role="alert" className="text-xs text-danger">
+          {t(`sampleError.${problem}`)}
+        </p>
+      ) : (
+        <p className="text-xs text-muted">{t('sample.importHint')}</p>
+      )}
       <Field label={t('pad.mode')} hint={t(`padModeHint.${pad.mode}`)}>
         {(p) => (
           <Select

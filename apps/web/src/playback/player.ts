@@ -14,7 +14,8 @@ import {
 } from '@musical-sketch/timeline-engine';
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { useSettings } from '../store/settings';
+import { db } from '../store/db';
+import { updateSettings, useSettings } from '../store/settings';
 import { buildCountIn, buildScore } from './score';
 
 export interface PlayerState {
@@ -191,10 +192,32 @@ function applySettings() {
   engine.setSounds({ click: metronome.sound, pad: pad.sound });
 }
 applySettings();
+
+const requeue = () => {
+  if (get().status === 'playing') void startAt(Math.floor(currentTick()), false);
+};
+
+/** Loads the chosen imported sound, or goes back to the built-in one. */
+export async function refreshSample() {
+  const { sampleId } = useSettings.getState().pad;
+  const chosen = () => useSettings.getState().pad.sampleId === sampleId;
+  try {
+    const stored = sampleId ? await db.samples.get(sampleId) : null;
+    if (sampleId && !stored) throw new Error('The imported sound is gone');
+    const sample = stored ? await engine.prepareSample(stored.data, stored.root) : null;
+    if (!chosen()) return;
+    engine.setSample(sample);
+    requeue();
+  } catch {
+    if (chosen()) updateSettings((s) => ({ pad: { ...s.pad, sampleId: undefined } }));
+  }
+}
+if (useSettings.getState().pad.sampleId) void refreshSample();
+
 useSettings.subscribe((next, previous) => {
   applySettings();
-  const requeue = next.metronome !== previous.metronome || next.pad !== previous.pad;
-  if (requeue && get().status === 'playing') void startAt(Math.floor(currentTick()), false);
+  if (next.pad.sampleId !== previous.pad.sampleId) return void refreshSample();
+  if (next.metronome !== previous.metronome || next.pad !== previous.pad) requeue();
 });
 
 /** Calls back every animation frame while playing, and once per resting position. */

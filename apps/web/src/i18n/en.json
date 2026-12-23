@@ -32,7 +32,8 @@
     "inAccount": "In your account, not on this device",
     "download": "Open",
     "downloadNamed": "Open {{title}} on this device",
-    "more": "Show more"
+    "more": "Show more",
+    "notices": "Open-source notices"
   },
   "importError": {
     "too-large": "The file is larger than 1 MB, the limit for a diagram.",
@@ -477,7 +478,9 @@
     "too_many_diagrams": "Your account is full. Delete diagrams you no longer need.",
     "too_many_sessions": "You have several sessions running. End one of them first.",
     "session_full": "This session is full.",
-    "unknown_path": "The active path is empty. Add sections to it first."
+    "unknown_path": "The active path is empty. Add sections to it first.",
+    "too_many_collections": "You have reached the limit of 100 collections.",
+    "collection_full": "This collection is full."
   },
   "auth": {
     "signIn": "Sign in",
@@ -589,7 +592,14 @@
     "previous": "Previous",
     "next": "Next",
     "copy": "Copy to my diagrams",
-    "yours": "This is yours. Open it from your diagrams."
+    "yours": "This is yours. Open it from your diagrams.",
+    "creator": "Creator",
+    "everyone": "Show all creators",
+    "more": "More filters",
+    "bpmMin": "BPM from",
+    "bpmMax": "BPM to",
+    "genre": "Genre or style",
+    "instrument": "Instrument"
   },
   "jam": {
     "join": "Join a Jam session",
@@ -630,5 +640,34 @@
     "endHelp": "Performers stop following and the code stops working. The diagram is not affected.",
     "ended": "This session is over",
     "endedHelp": "The director ended it, or you have not joined it on this device."
+  },
+  "collections": {
+    "title": "My collections",
+    "intro": "Group diagrams for a gig, a lesson or a style. Only you can see your collections.",
+    "newName": "New collection",
+    "create": "Create",
+    "name": "Collection name",
+    "addNamed": "Add {{title}} to a collection",
+    "count_one": "{{count}} diagram",
+    "count_other": "{{count}} diagrams",
+    "empty": "Nothing here yet. Use the folder button on a diagram in Explore, or under Share in your own.",
+    "manage": "Rename or delete",
+    "delete": "Delete collection",
+    "deleteHelp": "Deleting a collection does not delete the diagrams in it."
+  },
+  "sample": {
+    "group": "Your sounds",
+    "import": "Import a sound…",
+    "importHint": "A sustained note, up to 30 seconds and 10 MB. It stays on this device.",
+    "root": "Note in the recording",
+    "rootHint": "Other notes are made from it by changing its speed.",
+    "delete": "Delete sound {{name}}"
+  },
+  "sampleError": {
+    "too-large": "The file is larger than 10 MB.",
+    "too-long": "The recording is longer than 30 seconds.",
+    "unreadable": "This browser cannot read that audio file.",
+    "silent": "The recording is silent.",
+    "storage": "This browser could not store the sound."
   }
 }

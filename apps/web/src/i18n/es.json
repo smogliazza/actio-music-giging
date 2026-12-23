@@ -32,7 +32,8 @@
     "inAccount": "En tu cuenta, no en este dispositivo",
     "download": "Abrir",
     "downloadNamed": "Abrir {{title}} en este dispositivo",
-    "more": "Mostrar más"
+    "more": "Mostrar más",
+    "notices": "Avisos de código abierto"
   },
   "importError": {
     "too-large": "El archivo supera 1 MB, el límite para un diagrama.",
@@ -481,7 +482,9 @@
     "too_many_diagrams": "Tu cuenta está llena. Elimina diagramas que ya no necesites.",
     "too_many_sessions": "Tienes varias sesiones abiertas. Termina una antes.",
     "session_full": "Esta sesión está completa.",
-    "unknown_path": "El recorrido activo está vacío. Añádele secciones antes."
+    "unknown_path": "El recorrido activo está vacío. Añádele secciones antes.",
+    "too_many_collections": "Has llegado al límite de 100 colecciones.",
+    "collection_full": "Esta colección está llena."
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -593,7 +596,14 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "copy": "Copiar a mis diagramas",
-    "yours": "Es tuyo. Ábrelo desde tus diagramas."
+    "yours": "Es tuyo. Ábrelo desde tus diagramas.",
+    "creator": "Autor",
+    "everyone": "Ver todos los autores",
+    "more": "Más filtros",
+    "bpmMin": "BPM desde",
+    "bpmMax": "BPM hasta",
+    "genre": "Género o estilo",
+    "instrument": "Instrumento"
   },
   "jam": {
     "join": "Unirse a una sesión Jam",
@@ -634,5 +644,34 @@
     "endHelp": "Los músicos dejan de seguirte y el código deja de funcionar. El diagrama no cambia.",
     "ended": "Esta sesión ha terminado",
     "endedHelp": "Se dio por terminada, o no te has unido a ella en este dispositivo."
+  },
+  "collections": {
+    "title": "Mis colecciones",
+    "intro": "Agrupa diagramas para un concierto, una clase o un estilo. Solo tú ves tus colecciones.",
+    "newName": "Nueva colección",
+    "create": "Crear",
+    "name": "Nombre de la colección",
+    "addNamed": "Añadir {{title}} a una colección",
+    "count_one": "{{count}} diagrama",
+    "count_other": "{{count}} diagramas",
+    "empty": "Aún no hay nada. Usa el botón de carpeta de un diagrama en Explorar, o en Compartir en los tuyos.",
+    "manage": "Cambiar nombre o eliminar",
+    "delete": "Eliminar colección",
+    "deleteHelp": "Eliminar una colección no elimina sus diagramas."
+  },
+  "sample": {
+    "group": "Tus sonidos",
+    "import": "Importar un sonido…",
+    "importHint": "Una nota sostenida, de hasta 30 segundos y 10 MB. Se queda en este dispositivo.",
+    "root": "Nota de la grabación",
+    "rootHint": "Las demás notas se obtienen cambiando su velocidad.",
+    "delete": "Eliminar el sonido {{name}}"
+  },
+  "sampleError": {
+    "too-large": "El archivo ocupa más de 10 MB.",
+    "too-long": "La grabación dura más de 30 segundos.",
+    "unreadable": "Este navegador no puede leer ese archivo de audio.",
+    "silent": "La grabación está en silencio.",
+    "storage": "Este navegador no pudo guardar el sonido."
   }
 }

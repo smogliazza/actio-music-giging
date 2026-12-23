@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeLoopable, SAMPLE_LIMITS, SampleError, type PadSample } from './sample';
 import type {
   ChannelName,
   ChannelSettings,
@@ -28,6 +29,7 @@ export interface EngineEnvironment {
   clearInterval: (id: number) => void;
   isHidden: () => boolean;
   mediaDevices: Pick<MediaDevices, 'enumerateDevices'> | undefined;
+  decode: (data: ArrayBuffer) => Promise<AudioBuffer>;
 }
 
 const browserEnvironment: EngineEnvironment = {
@@ -36,6 +38,8 @@ const browserEnvironment: EngineEnvironment = {
   clearInterval: (id) => window.clearInterval(id),
   isHidden: () => document.hidden,
   mediaDevices: typeof navigator === 'undefined' ? undefined : navigator.mediaDevices,
+  // An offline context decodes without waiting for a user gesture.
+  decode: (data) => new OfflineAudioContext(2, 1, 44_100).decodeAudioData(data),
 };
 
 interface Graph {
@@ -80,6 +84,7 @@ export class AudioEngine {
   private readonly listeners = new Set<() => void>();
   private clickSound: ClickSound = 'click';
   private padSound: PadSound = 'warm';
+  private padSample: PadSample | null = null;
   private masterVolume = 0.8;
   private readonly channelSettings: Record<ChannelName, ChannelSettings> = {
     metronome: { volume: 0.8, muted: false, pan: 0 },
@@ -265,7 +270,8 @@ export class AudioEngine {
 
   private queuePad(notes: readonly number[], at: number, end: number) {
     if (!this.graph || end <= at) return;
-    this.voices.push(playPad(this.graph.context, this.padOutputs(), notes, at, end, this.padSound));
+    const sound = this.padSample ?? this.padSound;
+    this.voices.push(playPad(this.graph.context, this.padOutputs(), notes, at, end, sound));
   }
 
   private padOutputs() {
@@ -279,7 +285,8 @@ export class AudioEngine {
     this.releasePad();
     const { context } = this.graph;
     const at = context.currentTime + 0.01;
-    this.manualPad = playPad(context, this.padOutputs(), notes, at, Infinity, this.padSound);
+    const sound = this.padSample ?? this.padSound;
+    this.manualPad = playPad(context, this.padOutputs(), notes, at, Infinity, sound);
     return true;
   }
 
@@ -291,6 +298,28 @@ export class AudioEngine {
   setSounds(sounds: { click: ClickSound; pad: PadSound }) {
     this.clickSound = sounds.click;
     this.padSound = sounds.pad;
+  }
+
+  /** Reads an audio file. The data is copied first because decoding consumes it. */
+  async prepareSample(data: ArrayBuffer, root: number): Promise<PadSample> {
+    if (data.byteLength > SAMPLE_LIMITS.bytes) throw new SampleError('too-large');
+    let buffer: AudioBuffer;
+    try {
+      buffer = await this.environment.decode(data.slice(0));
+    } catch {
+      throw new SampleError('unreadable');
+    }
+    if (buffer.duration > SAMPLE_LIMITS.seconds) throw new SampleError('too-long');
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) =>
+      buffer.getChannelData(i),
+    );
+    const loopStart = makeLoopable(channels, buffer.sampleRate) / buffer.sampleRate;
+    return { buffer, loopStart, root };
+  }
+
+  /** Replaces the synthesised pad until called with null. */
+  setSample(sample: PadSample | null) {
+    this.padSample = sample;
   }
 
   setMaster(volume: number) {
