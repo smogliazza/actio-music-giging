@@ -75,6 +75,37 @@
         }
       }
     },
+    "/account/preferences": {
+      "put": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Save display preferences",
+        "operationId": "set_preferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/google/callback": {
       "get": {
         "tags": [
@@ -419,6 +450,16 @@
             }
           },
           {
+            "name": "creator",
+            "in": "query",
+            "description": "`creator_id` of one creator.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "bpm_min",
             "in": "query",
             "required": false,
@@ -460,6 +501,308 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DiagramPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections": {
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "My collections",
+        "operationId": "my_collections",
+        "parameters": [
+          {
+            "name": "diagram",
+            "in": "query",
+            "description": "Fills in `contains` for this diagram.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Collection"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Create a collection",
+        "operationId": "create_collection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}": {
+      "delete": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Delete a collection",
+        "description": "The diagrams in it are not affected.",
+        "operationId": "delete_collection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Rename a collection",
+        "operationId": "rename_collection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/diagrams": {
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Diagrams in a collection",
+        "operationId": "collection_diagrams",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagramPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/diagrams/{diagram_id}": {
+      "put": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Add a diagram to a collection",
+        "description": "It must be yours or public.",
+        "operationId": "add_to_collection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "diagram_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Take a diagram out of a collection",
+        "operationId": "remove_from_collection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "diagram_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -810,6 +1153,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -817,10 +1169,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/VersionSummary"
-                  }
+                  "$ref": "#/components/schemas/VersionPage"
                 }
               }
             }
@@ -1308,6 +1657,17 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "preferences": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Preferences",
+                "description": "Absent until first saved."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -1320,6 +1680,47 @@
               "null"
             ],
             "description": "Required when the account has a password."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Collection": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "count",
+          "contains"
+        ],
+        "properties": {
+          "contains": {
+            "type": "boolean",
+            "description": "Whether it holds the diagram named in the request."
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Diagrams in it that you can still open."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CollectionName": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1388,6 +1789,7 @@
           "id",
           "revision",
           "creator",
+          "creator_id",
           "is_owner",
           "visibility",
           "bookmarked",
@@ -1400,6 +1802,10 @@
           },
           "creator": {
             "type": "string"
+          },
+          "creator_id": {
+            "type": "string",
+            "format": "uuid"
           },
           "document": {
             "type": "object",
@@ -1460,6 +1866,7 @@
           "id",
           "title",
           "creator",
+          "creator_id",
           "key_tonic",
           "key_mode",
           "bpm",
@@ -1488,6 +1895,10 @@
           },
           "creator": {
             "type": "string"
+          },
+          "creator_id": {
+            "type": "string",
+            "format": "uuid"
           },
           "difficulty": {
             "type": [
@@ -1680,6 +2091,22 @@
           }
         }
       },
+      "Language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es"
+        ]
+      },
+      "Notation": {
+        "type": "string",
+        "enum": [
+          "american",
+          "nashville",
+          "roman",
+          "solfege"
+        ]
+      },
       "PasswordReset": {
         "type": "object",
         "required": [
@@ -1694,6 +2121,27 @@
           },
           "token": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Preferences": {
+        "type": "object",
+        "description": "How this person reads music. Sound settings stay on each device.",
+        "required": [
+          "language",
+          "notation",
+          "seventh_syllable"
+        ],
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "notation": {
+            "$ref": "#/components/schemas/Notation"
+          },
+          "seventh_syllable": {
+            "$ref": "#/components/schemas/SeventhSyllable"
           }
         },
         "additionalProperties": false
@@ -1800,6 +2248,13 @@
         },
         "additionalProperties": false
       },
+      "SeventhSyllable": {
+        "type": "string",
+        "enum": [
+          "Si",
+          "Ti"
+        ]
+      },
       "Sort": {
         "type": "string",
         "enum": [
@@ -1836,6 +2291,24 @@
           "revision": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "VersionPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "has_more": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionSummary"
+            }
           }
         }
       },

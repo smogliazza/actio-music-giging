@@ -19,7 +19,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
     auth::{google, handlers as auth},
-    diagrams,
+    collections, diagrams,
     domain::document::MAX_BYTES,
     error::ApiError,
     jam,
@@ -45,6 +45,7 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(auth::request_reset))
         .routes(routes!(auth::reset))
         .routes(routes!(auth::update_profile))
+        .routes(routes!(auth::set_preferences))
         .routes(routes!(auth::delete_account))
         .routes(routes!(google::start))
         .routes(routes!(google::callback))
@@ -59,6 +60,10 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(diagrams::catalog))
         .routes(routes!(diagrams::bookmarks))
         .routes(routes!(diagrams::add_bookmark, diagrams::remove_bookmark))
+        .routes(routes!(collections::mine, collections::create))
+        .routes(routes!(collections::rename, collections::delete))
+        .routes(routes!(collections::diagrams))
+        .routes(routes!(collections::add, collections::remove))
         .routes(routes!(jam::handlers::mine, jam::handlers::create))
         .routes(routes!(jam::handlers::join))
         .routes(routes!(jam::handlers::get))
