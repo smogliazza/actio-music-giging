@@ -1,0 +1,8 @@
+Musical Sketch
+Copyright 2026 The Musical Sketch contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Distributed builds include third-party software under its own licences:
+- web app: apps/web/public/third-party-notices.txt
+- API:     apps/api/third-party-notices.txt
