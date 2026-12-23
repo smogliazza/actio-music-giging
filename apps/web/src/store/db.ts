@@ -26,11 +26,22 @@ export interface LocalDiagram {
   cloud: CloudLink | null;
 }
 
+/** An imported pad sound. It stays on this device and is never uploaded. */
+export interface StoredSample {
+  id: string;
+  name: string;
+  /** MIDI note of the recording. */
+  root: number;
+  data: ArrayBuffer;
+}
+
 export class LocalDatabase extends Dexie {
   diagrams!: EntityTable<LocalDiagram, 'id'>;
+  samples!: EntityTable<StoredSample, 'id'>;
   constructor(name = 'musical-sketch') {
     super(name);
     this.version(1).stores({ diagrams: 'id, updatedAt' });
+    this.version(2).stores({ samples: 'id' });
   }
 }
 export const db = new LocalDatabase();

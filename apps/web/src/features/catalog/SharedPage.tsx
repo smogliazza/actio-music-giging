@@ -18,6 +18,7 @@ import { linkFrom } from '../../store/cloud';
 import { insertDiagram } from '../../store/db';
 import { useAccount, useFailureText } from '../account/session';
 import { NotationSelect } from '../editor/ContextBar';
+import { CollectionMenu } from './CollectionMenu';
 import { TransportBar } from '../editor/TransportBar';
 
 function Chart({ doc }: { doc: DiagramDocument }) {
@@ -144,7 +145,15 @@ export function SharedPage({ kind }: { kind: 'public' | 'link' }) {
           <div className="mb-5 flex flex-wrap items-end gap-3">
             <div className="mr-auto">
               <h1 className="font-display text-3xl font-bold">{doc.title}</h1>
-              <p>{t('explore.by', { creator: detail.creator })}</p>
+              <p>
+                {detail.visibility === 'public' ? (
+                  <Link to={`/explore?creator=${detail.creator_id}`} className="underline">
+                    {t('explore.by', { creator: detail.creator })}
+                  </Link>
+                ) : (
+                  t('explore.by', { creator: detail.creator })
+                )}
+              </p>
               <p className="text-sm text-muted">
                 {keyName(doc.key)} · {doc.tempo.bpm} BPM · {doc.meter.numerator}/
                 {doc.meter.denominator}
@@ -158,6 +167,9 @@ export function SharedPage({ kind }: { kind: 'public' | 'link' }) {
                 </p>
               )}
             </div>
+            {account && detail.visibility === 'public' && (
+              <CollectionMenu diagramId={detail.id} title={doc.title} />
+            )}
             <NotationSelect />
             {detail.is_owner ? (
               <Link to="/" className="underline">

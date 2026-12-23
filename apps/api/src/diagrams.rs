@@ -60,6 +60,7 @@ pub struct DiagramDetail {
     pub id: Uuid,
     pub revision: i32,
     pub creator: String,
+    pub creator_id: Uuid,
     pub is_owner: bool,
     pub visibility: Visibility,
     /// Only shown to the owner.
@@ -76,6 +77,7 @@ pub struct DiagramSummary {
     pub id: Uuid,
     pub title: String,
     pub creator: String,
+    pub creator_id: Uuid,
     pub key_tonic: String,
     pub key_mode: String,
     pub bpm: f64,
@@ -102,6 +104,12 @@ pub struct DiagramPage {
 pub struct VersionSummary {
     pub revision: i32,
     pub created_at: DateTime<Utc>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct VersionPage {
+    pub items: Vec<VersionSummary>,
+    pub has_more: bool,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -162,6 +170,8 @@ pub struct CatalogQuery {
     pub difficulty: Option<String>,
     pub genre: Option<String>,
     pub instrument: Option<String>,
+    /// `creator_id` of one creator.
+    pub creator: Option<Uuid>,
     pub bpm_min: Option<f64>,
     pub bpm_max: Option<f64>,
     #[serde(default)]
@@ -178,10 +188,12 @@ pub struct PageQuery {
     pub page: i64,
 }
 
-enum Scope {
+pub enum Scope {
     Catalog,
     Mine,
     Bookmarks,
+    /// The caller must have checked who owns it.
+    Collection(Uuid),
 }
 
 fn contains(text: Option<String>) -> Option<String> {
@@ -190,16 +202,17 @@ fn contains(text: Option<String>) -> Option<String> {
     Some(format!("%{escaped}%"))
 }
 
-async fn list(state: &Inner, scope: Scope, user: Option<Uuid>, query: CatalogQuery) -> ApiResult<DiagramPage> {
-    let scope = match scope {
-        Scope::Catalog => "catalog",
-        Scope::Mine => "mine",
-        Scope::Bookmarks => "bookmarks",
+pub async fn list(state: &Inner, scope: Scope, user: Option<Uuid>, query: CatalogQuery) -> ApiResult<DiagramPage> {
+    let (scope, collection) = match scope {
+        Scope::Catalog => ("catalog", None),
+        Scope::Mine => ("mine", None),
+        Scope::Bookmarks => ("bookmarks", None),
+        Scope::Collection(id) => ("collection", Some(id)),
     };
     let offset = query.page.clamp(0, 1000) * PAGE_SIZE;
     let mut items = sqlx::query_as!(
         DiagramSummary,
-        r#"SELECT d.id, d.title, u.display_name AS creator, d.key_tonic, d.key_mode, d.bpm, d.meter, d.genre, d.style,
+        r#"SELECT d.id, d.title, u.display_name AS creator, d.owner_id AS creator_id, d.key_tonic, d.key_mode, d.bpm, d.meter, d.genre, d.style,
              d.difficulty, d.tags, d.instruments, d.visibility, d.current_revision AS revision, d.updated_at,
              b.count AS "bookmark_count!",
              EXISTS (SELECT 1 FROM bookmarks WHERE diagram_id = d.id AND user_id = $2) AS "bookmarked!"
@@ -209,6 +222,8 @@ async fn list(state: &Inner, scope: Scope, user: Option<Uuid>, query: CatalogQue
            WHERE CASE $1::text
                WHEN 'mine' THEN d.owner_id = $2
                WHEN 'bookmarks' THEN d.visibility = 'public' AND EXISTS (SELECT 1 FROM bookmarks WHERE diagram_id = d.id AND user_id = $2)
+               WHEN 'collection' THEN (d.owner_id = $2 OR d.visibility = 'public')
+                 AND EXISTS (SELECT 1 FROM collection_items WHERE collection_id = $15 AND diagram_id = d.id)
                ELSE d.visibility = 'public' END
              AND ($3::text IS NULL OR d.title ILIKE $3 OR u.display_name ILIKE $3 OR d.genre ILIKE $3 OR d.style ILIKE $3
                   OR EXISTS (SELECT 1 FROM unnest(d.tags) t WHERE t ILIKE $3))
@@ -220,6 +235,7 @@ async fn list(state: &Inner, scope: Scope, user: Option<Uuid>, query: CatalogQue
              AND ($9::text IS NULL OR EXISTS (SELECT 1 FROM unnest(d.instruments) i WHERE i ILIKE $9))
              AND ($10::float8 IS NULL OR d.bpm >= $10)
              AND ($11::float8 IS NULL OR d.bpm <= $11)
+             AND ($16::uuid IS NULL OR d.owner_id = $16)
            ORDER BY CASE WHEN $12 THEN b.count END DESC NULLS LAST,
              CASE WHEN $1 = 'catalog' THEN d.published_at ELSE d.updated_at END DESC, d.id
            LIMIT $13 OFFSET $14"#,
@@ -236,7 +252,9 @@ async fn list(state: &Inner, scope: Scope, user: Option<Uuid>, query: CatalogQue
         query.bpm_max,
         query.sort == Sort::Popular,
         PAGE_SIZE + 1,
-        offset
+        offset,
+        collection,
+        query.creator
     )
     .fetch_all(&state.db)
     .await?;
@@ -257,7 +275,7 @@ async fn read(state: &Inner, access: Access<'_>, user: Option<Uuid>) -> ApiResul
         Access::ShareToken(token) => (None, Some(token)),
     };
     let row = sqlx::query!(
-        r#"SELECT d.id, d.current_revision, d.visibility, d.share_token, d.updated_at, u.display_name, v.document,
+        r#"SELECT d.id, d.current_revision, d.visibility, d.share_token, d.updated_at, d.owner_id, u.display_name, v.document,
              coalesce(d.owner_id = $3, false) AS "is_owner!",
              EXISTS (SELECT 1 FROM bookmarks WHERE diagram_id = d.id AND user_id = $3) AS "bookmarked!"
            FROM diagrams d
@@ -274,6 +292,7 @@ async fn read(state: &Inner, access: Access<'_>, user: Option<Uuid>) -> ApiResul
         id: row.id,
         revision: row.current_revision,
         creator: row.display_name,
+        creator_id: row.owner_id,
         is_owner: row.is_owner,
         visibility: row.visibility.into(),
         share_token: row.share_token.filter(|_| row.is_owner),
@@ -493,22 +512,27 @@ pub async fn set_visibility(
 }
 
 /// Revision history, newest first
-#[utoipa::path(get, path = "/diagrams/{id}/versions", tag = "diagrams", params(("id" = Uuid, Path)), responses((status = 200, body = [VersionSummary]), (status = 404, body = ErrorBody)))]
+#[utoipa::path(get, path = "/diagrams/{id}/versions", tag = "diagrams", params(("id" = Uuid, Path), PageQuery), responses((status = 200, body = VersionPage), (status = 404, body = ErrorBody)))]
 pub async fn versions(
     State(state): State<AppState>,
     user: CurrentUser,
     Path(id): Path<Uuid>,
-) -> ApiResult<Json<Vec<VersionSummary>>> {
-    let rows = sqlx::query_as!(
+    Query(query): Query<PageQuery>,
+) -> ApiResult<Json<VersionPage>> {
+    sqlx::query!("SELECT id FROM diagrams WHERE id = $1 AND owner_id = $2", id, user.id).fetch_one(&state.db).await?;
+    let mut items = sqlx::query_as!(
         VersionSummary,
-        "SELECT v.revision, v.created_at FROM diagram_versions v JOIN diagrams d ON d.id = v.diagram_id
-         WHERE d.id = $1 AND d.owner_id = $2 ORDER BY v.revision DESC",
+        "SELECT revision, created_at FROM diagram_versions WHERE diagram_id = $1
+         ORDER BY revision DESC LIMIT $2 OFFSET $3",
         id,
-        user.id
+        PAGE_SIZE + 1,
+        query.page.clamp(0, 1000) * PAGE_SIZE
     )
     .fetch_all(&state.db)
     .await?;
-    if rows.is_empty() { Err(ApiError::NotFound) } else { Ok(Json(rows)) }
+    let has_more = items.len() as i64 > PAGE_SIZE;
+    items.truncate(PAGE_SIZE as usize);
+    Ok(Json(VersionPage { items, has_more }))
 }
 
 /// Read one revision

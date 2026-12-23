@@ -25,7 +25,9 @@ async fn saving_adds_revisions_and_never_overwrites(db: PgPool) {
     stale.refused(409, "revision_conflict");
 
     let versions = ana.get(&format!("{path}/versions")).await.expect(200);
-    assert_eq!(versions.as_array().unwrap().len(), 2);
+    assert_eq!((versions["items"].as_array().unwrap().len(), &versions["has_more"]), (2, &json!(false)));
+    assert_eq!(versions["items"][0]["revision"], 2);
+    assert_eq!(ana.get(&format!("{path}/versions?page=1")).await.expect(200)["items"], json!([]));
     let first = ana.get(&format!("{path}/versions/1")).await.expect(200);
     assert_eq!(first["document"]["title"], "First");
     assert_eq!(ana.get(&path).await.expect(200)["document"]["title"], "Second");
@@ -146,6 +148,13 @@ async fn the_catalog_searches_filters_sorts_and_pages(db: PgPool) {
         ids.push(id);
     }
     let mut client = app.client();
+    let mut ben = app.user("ben").await;
+    let other = ben.save_new("Blue Ben").await;
+    let other = ben.put(&format!("/diagrams/{other}/visibility"), json!({ "visibility": "public" })).await.expect(200);
+    let by_ben = client.get(&format!("/catalog?creator={}", other["creator_id"].as_str().unwrap())).await.expect(200);
+    assert_eq!((by_ben["items"].as_array().unwrap().len(), &by_ben["items"][0]["creator"]), (1, &json!("ben")));
+    ben.delete(&format!("/diagrams/{}", other["id"].as_str().unwrap())).await.expect(204);
+    client.get("/catalog?creator=ben").await.refused(422, "invalid_request");
     for (query, expected) in [
         ("", vec!["Blue Hour", "Quiet Road", "100% Blue"]),
         ("?q=blue", vec!["Blue Hour", "100% Blue"]),
@@ -170,4 +179,48 @@ async fn the_catalog_searches_filters_sorts_and_pages(db: PgPool) {
     assert_eq!(ana.get("/bookmarks").await.expect(200)["items"].as_array().unwrap().len(), 1);
     ana.put(&format!("/diagrams/{}/visibility", ids[0]), json!({ "visibility": "private" })).await.expect(200);
     assert_eq!(ana.get("/bookmarks").await.expect(200)["items"], json!([]));
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn collections_are_private_and_grant_no_access(db: PgPool) {
+    let app = app(db);
+    let mut ana = app.user("ana").await;
+    let mut ben = app.user("ben").await;
+    let own = ben.save_new("Own").await;
+    let public = ana.save_new("Public").await;
+    let private = ana.save_new("Private").await;
+    let visibility = format!("/diagrams/{public}/visibility");
+    ana.put(&visibility, json!({ "visibility": "public" })).await.expect(200);
+
+    app.client().get("/collections").await.refused(401, "unauthenticated");
+    ben.post("/collections", json!({ "name": "  " })).await.refused(422, "invalid_name");
+    let id = ben.post("/collections", json!({ "name": "Gig" })).await.expect(201)["id"].as_str().unwrap().to_owned();
+    let path = format!("/collections/{id}");
+    for diagram in [&own, &public, &public] {
+        ben.put(&format!("{path}/diagrams/{diagram}"), json!({})).await.expect(204);
+    }
+    ben.put(&format!("{path}/diagrams/{private}"), json!({})).await.refused(404, "not_found");
+    let listed = ben.get(&format!("/collections?diagram={public}")).await.expect(200);
+    assert_eq!(listed, json!([{ "id": id, "name": "Gig", "count": 2, "contains": true }]));
+
+    // Nobody else can see or change it.
+    assert_eq!(ana.get("/collections").await.expect(200), json!([]));
+    ana.get(&format!("{path}/diagrams")).await.refused(404, "not_found");
+    ana.send("PATCH", &path, Some(json!({ "name": "Mine" }))).await.refused(404, "not_found");
+    ana.put(&format!("{path}/diagrams/{public}"), json!({})).await.refused(404, "not_found");
+    ana.delete(&format!("{path}/diagrams/{public}")).await.refused(404, "not_found");
+    ana.delete(&path).await.refused(404, "not_found");
+
+    // Work that stops being public disappears from other people's collections.
+    ana.put(&visibility, json!({ "visibility": "private" })).await.expect(200);
+    let held = ben.get(&format!("{path}/diagrams")).await.expect(200);
+    assert_eq!((held["items"].as_array().unwrap().len(), &held["items"][0]["title"]), (1, &json!("Own")));
+    assert_eq!(ben.get("/collections").await.expect(200)[0]["count"], 1);
+
+    ben.send("PATCH", &path, Some(json!({ "name": "Tour" }))).await.expect(204);
+    ben.delete(&format!("{path}/diagrams/{own}")).await.expect(204);
+    let listed = ben.get("/collections").await.expect(200);
+    assert_eq!((&listed[0]["name"], &listed[0]["count"]), (&json!("Tour"), &json!(0)));
+    ben.delete(&path).await.expect(204);
+    ben.get(&format!("/diagrams/{own}")).await.expect(200);
 }

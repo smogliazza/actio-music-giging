@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AudioEngine, type EngineEnvironment, type PlaybackScore } from '../src';
+import {
+  AudioEngine,
+  SAMPLE_LIMITS,
+  makeLoopable,
+  type EngineEnvironment,
+  type PlaybackScore,
+} from '../src';
 
 /** Records what the engine asks of Web Audio; time moves only when a test says so. */
 class FakeParam {
   value = 0;
   targets: number[] = [];
-  setValueAtTime = () => this;
+  setValueAtTime = (value: number) => {
+    this.value = value;
+    return this;
+  };
   linearRampToValueAtTime = () => this;
   exponentialRampToValueAtTime = () => this;
   cancelScheduledValues = () => this;
@@ -20,6 +29,10 @@ class FakeNode {
   pan = new FakeParam();
   frequency = new FakeParam();
   detune = new FakeParam();
+  playbackRate = new FakeParam();
+  loop = false;
+  loopStart = 0;
+  loopEnd = 0;
   threshold = new FakeParam();
   ratio = new FakeParam();
   type = '';
@@ -37,6 +50,7 @@ class FakeContext {
   state: string = 'suspended';
   destination = new FakeNode();
   oscillators: FakeNode[] = [];
+  sources: FakeNode[] = [];
   panners: FakeNode[] = [];
   gains: FakeNode[] = [];
   sinks: string[] = [];
@@ -52,6 +66,7 @@ class FakeContext {
   createGain = () => this.keep(this.gains);
   createStereoPanner = () => this.keep(this.panners);
   createOscillator = () => this.keep(this.oscillators);
+  createBufferSource = () => this.keep(this.sources);
   createBiquadFilter = () => new FakeNode();
   createConvolver = () => new FakeNode();
   createDynamicsCompressor = () => new FakeNode();
@@ -67,6 +82,18 @@ class FakeContext {
     list.push(node);
     return node;
   }
+}
+
+/** One byte of file is one sample at 100 Hz; an empty file cannot be decoded. */
+function recording(data: ArrayBuffer): AudioBuffer {
+  if (data.byteLength === 0) throw new Error('not audio');
+  const samples = Float32Array.from(new Uint8Array(data), (v) => v / 255);
+  return {
+    sampleRate: 100,
+    numberOfChannels: 1,
+    duration: samples.length / 100,
+    getChannelData: () => samples,
+  } as unknown as AudioBuffer;
 }
 
 let context: FakeContext;
@@ -87,6 +114,7 @@ beforeEach(() => {
     clearInterval: () => void (wake = null),
     isHidden: () => hidden,
     mediaDevices: undefined,
+    decode: async (data) => recording(data),
   };
   engine = new AudioEngine(environment);
 });
@@ -194,6 +222,7 @@ describe('lifecycle', () => {
       clearInterval: () => undefined,
       isHidden: () => false,
       mediaDevices: undefined,
+      decode: () => Promise.reject(new Error('no audio')),
     });
     expect(await broken.start(clicks(1), { from: 0 })).toBe(false);
     expect(broken.status).toBe('unavailable');
@@ -219,5 +248,45 @@ describe('mixer and output', () => {
     context.failSink = true;
     expect(await engine.selectOutput('unplugged')).toBe(false);
     expect(context.sinks).toEqual(['interface', '']);
+  });
+});
+
+describe('imported sounds', () => {
+  const file = (length: number, value = 100) => new Uint8Array(length).fill(value).buffer;
+
+  it('joins the end to the loop start without a jump', () => {
+    // Head and tail are at opposite extremes: the worst case for a click.
+    const wave = Float32Array.from({ length: 900 }, (_, i) => Math.cos((i / 900) * Math.PI) * 0.2);
+    const start = makeLoopable([wave], 100);
+    expect(start).toBe(100);
+    expect(Math.max(...wave.map(Math.abs))).toBeCloseTo(1, 5);
+    const seam = Math.abs((wave.at(-1) ?? 0) - (wave[start] ?? 0));
+    expect(seam).toBeLessThan(0.01);
+    for (let i = 1; i < wave.length; i++) {
+      expect(Math.abs((wave[i] ?? 0) - (wave[i - 1] ?? 0))).toBeLessThan(0.05);
+    }
+  });
+
+  it('plays each note at its own speed and keeps sounding until the chord ends', async () => {
+    engine.setSample(await engine.prepareSample(file(300), 60));
+    const score = { duration: 10, clicks: [], pads: [{ time: 0, end: 8, notes: [60, 72, 67] }] };
+    await engine.start(score, { from: 0 });
+    expect(context.oscillators).toHaveLength(0);
+    expect(context.sources.map((s) => s.playbackRate.value)).toEqual([1, 2, 2 ** (7 / 12)]);
+    const [first] = context.sources;
+    expect([first?.loop, first?.loopStart, first?.loopEnd]).toEqual([true, 1, 3]);
+    expect(first?.stopped).toBeGreaterThan(8);
+    engine.setSample(null);
+    await engine.holdPad([60]);
+    expect(context.oscillators.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['too-large', new ArrayBuffer(SAMPLE_LIMITS.bytes + 1)],
+    ['too-long', file(SAMPLE_LIMITS.seconds * 100 + 1)],
+    ['unreadable', file(0)],
+    ['silent', file(100, 0)],
+  ])('refuses a file that is %s', async (code, data) => {
+    await expect(engine.prepareSample(data, 60)).rejects.toMatchObject({ code });
   });
 });

@@ -160,3 +160,16 @@ async fn https_deployments_get_hardened_cookies_and_headers(db: PgPool) {
     }
     assert_eq!(reply.headers["cache-control"], "no-store");
 }
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn preferences_follow_the_account(db: PgPool) {
+    let app = app(db);
+    let mut ana = app.user("ana").await;
+    assert_eq!(ana.get("/auth/session").await.expect(200)["account"]["preferences"], json!(null));
+    let chosen = json!({ "language": "es", "notation": "solfege", "seventh_syllable": "Ti" });
+    ana.put("/account/preferences", chosen.clone()).await.expect(204);
+    assert_eq!(ana.get("/auth/session").await.expect(200)["account"]["preferences"], chosen);
+    let unknown = json!({ "language": "xx", "notation": "solfege", "seventh_syllable": "Ti" });
+    ana.put("/account/preferences", unknown).await.refused(422, "invalid_request");
+    app.client().put("/account/preferences", chosen).await.refused(401, "unauthenticated");
+}

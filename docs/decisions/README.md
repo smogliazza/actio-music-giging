@@ -6,3 +6,4 @@
 4. [Local first, explicit sync, no CRDT](0004-offline-and-sync.md)
 5. [Jam Mode synchronises state, never audio](0005-jam-mode.md)
 6. [Server-managed sessions and token-based unlisted links](0006-accounts-and-sharing.md)
+7. [What follows the account, and what stays on the device](0007-preferences-collections-samples.md)

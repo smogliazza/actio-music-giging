@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { PadSample } from './sample';
 import type { ClickLevel, ClickSound, PadSound } from './types';
 
 /** A sound that has been handed to the audio clock and can still be cancelled. */
@@ -44,15 +45,25 @@ export function playClick(
   };
 }
 
-interface PadPreset {
-  type: OscillatorType;
+interface PadShape {
   cutoff: number;
-  detune: number;
   attack: number;
   release: number;
   gain: number;
   reverb: number;
 }
+interface PadPreset extends PadShape {
+  type: OscillatorType;
+  detune: number;
+}
+/** Leaves a recording's own tone alone. */
+const SAMPLE_SHAPE: PadShape = {
+  cutoff: 18_000,
+  attack: 0.08,
+  release: 0.6,
+  gain: 0.4,
+  reverb: 0.1,
+};
 const PADS: Record<PadSound, PadPreset> = {
   warm: {
     type: 'sawtooth',
@@ -110,9 +121,10 @@ export function playPad(
   notes: readonly number[],
   at: number,
   end: number,
-  sound: PadSound,
+  sound: PadSound | PadSample,
 ): ScheduledVoice {
-  const preset = PADS[sound];
+  const synth = typeof sound === 'string' ? PADS[sound] : null;
+  const preset: PadShape = synth ?? SAMPLE_SHAPE;
   const filter = context.createBiquadFilter();
   const envelope = context.createGain();
   const send = context.createGain();
@@ -133,25 +145,39 @@ export function playPad(
     envelope.gain.linearRampToValueAtTime(0, finish);
   }
 
-  const oscillators = notes.flatMap((note) =>
-    [-preset.detune, preset.detune].map((detune) => {
-      const oscillator = context.createOscillator();
-      oscillator.type = preset.type;
-      oscillator.frequency.setValueAtTime(midiToFrequency(note), at);
-      oscillator.detune.setValueAtTime(detune, at);
-      oscillator.connect(filter);
-      oscillator.start(at);
-      if (Number.isFinite(finish)) oscillator.stop(finish);
-      return oscillator;
-    }),
-  );
+  const sources: AudioScheduledSourceNode[] = [];
+  const add = (source: AudioScheduledSourceNode) => {
+    source.connect(filter);
+    source.start(at);
+    if (Number.isFinite(finish)) source.stop(finish);
+    sources.push(source);
+  };
+  for (const note of notes) {
+    if (typeof sound !== 'string') {
+      const source = context.createBufferSource();
+      source.buffer = sound.buffer;
+      source.playbackRate.setValueAtTime(2 ** ((note - sound.root) / 12), at);
+      source.loop = true;
+      source.loopStart = sound.loopStart;
+      source.loopEnd = sound.buffer.duration;
+      add(source);
+    } else if (synth) {
+      for (const detune of [-synth.detune, synth.detune]) {
+        const oscillator = context.createOscillator();
+        oscillator.type = synth.type;
+        oscillator.frequency.setValueAtTime(midiToFrequency(note), at);
+        oscillator.detune.setValueAtTime(detune, at);
+        add(oscillator);
+      }
+    }
+  }
   return {
     end: finish,
     stop: (when) => {
       const fade = 0.08;
       envelope.gain.cancelScheduledValues(when);
       envelope.gain.setTargetAtTime(0, when, fade / 4);
-      for (const oscillator of oscillators) oscillator.stop(Math.max(when, at) + fade);
+      for (const source of sources) source.stop(Math.max(when, at) + fade);
     },
   };
 }

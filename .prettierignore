@@ -6,3 +6,4 @@ docs/api/openapi.json
 apps/api/.sqlx
 test-results
 playwright-report
+**/third-party-notices.txt

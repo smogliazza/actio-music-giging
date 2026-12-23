@@ -21,6 +21,39 @@ pub struct Account {
     pub display_name: String,
     pub has_password: bool,
     pub has_google: bool,
+    /// Absent until first saved.
+    pub preferences: Option<Preferences>,
+}
+
+/// How this person reads music. Sound settings stay on each device.
+#[derive(Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Preferences {
+    pub language: Language,
+    pub notation: Notation,
+    pub seventh_syllable: SeventhSyllable,
+}
+
+#[derive(Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    En,
+    Es,
+}
+
+#[derive(Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Notation {
+    American,
+    Nashville,
+    Roman,
+    Solfege,
+}
+
+#[derive(Serialize, Deserialize, ToSchema)]
+pub enum SeventhSyllable {
+    Si,
+    Ti,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -160,7 +193,7 @@ async fn redeem(state: &Inner, token: &str, purpose: &str) -> ApiResult<Uuid> {
 }
 
 async fn account(state: &Inner, id: Uuid) -> ApiResult<Account> {
-    let row = sqlx::query!("SELECT email, display_name, password_hash IS NOT NULL AS \"has_password!\", google_subject IS NOT NULL AS \"has_google!\" FROM users WHERE id = $1", id)
+    let row = sqlx::query!("SELECT email, display_name, password_hash IS NOT NULL AS \"has_password!\", google_subject IS NOT NULL AS \"has_google!\", preferences FROM users WHERE id = $1", id)
         .fetch_one(&state.db)
         .await?;
     Ok(Account {
@@ -169,6 +202,8 @@ async fn account(state: &Inner, id: Uuid) -> ApiResult<Account> {
         display_name: row.display_name,
         has_password: row.has_password,
         has_google: row.has_google,
+        // Values from an older version that no longer parse count as never saved.
+        preferences: row.preferences.and_then(|p| serde_json::from_value(p).ok()),
     })
 }
 
@@ -361,6 +396,19 @@ pub async fn update_profile(
     let name = clean_name(&input.display_name, 80)?;
     sqlx::query!("UPDATE users SET display_name = $2 WHERE id = $1", user.id, name).execute(&state.db).await?;
     Ok(Json(account(&state, user.id).await?))
+}
+
+/// Save display preferences
+#[utoipa::path(put, path = "/account/preferences", tag = "account", request_body = Preferences, responses((status = 204), (status = 422, body = crate::error::ErrorBody)))]
+pub async fn set_preferences(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Body(input): Body<Preferences>,
+) -> ApiResult<StatusCode> {
+    state.limits.write.check(Key::User(user.id))?;
+    let value = serde_json::to_value(input).map_err(|e| ApiError::Internal(e.into()))?;
+    sqlx::query!("UPDATE users SET preferences = $2 WHERE id = $1", user.id, value).execute(&state.db).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// Delete the account with all its diagrams, revisions and sessions

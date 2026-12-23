@@ -24,6 +24,8 @@ export interface MetronomeSettings {
 export interface PadSettings {
   enabled: boolean;
   sound: PadSound;
+  /** An imported sound that replaces `sound`. */
+  sampleId?: string | undefined;
   mode: PadMode;
 }
 

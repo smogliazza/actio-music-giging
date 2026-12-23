@@ -26,6 +26,7 @@ own databases. The end-to-end tests use the one it names and need `pnpm build` f
   they are out of date.
 - **The document format:** change the Zod schema and the Rust types together, extend `fixtures`, and
   follow the versioning rules in [document format](docs/document-format.md).
+- **Dependencies:** run `pnpm notices` and commit both files.
 - **Interface text:** add the key to both `en.json` and `es.json`. Tests compare them.
 - **Something structural:** record why in `docs/decisions`.
 

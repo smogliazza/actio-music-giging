@@ -58,15 +58,15 @@ To put it on a server, see [self-hosting](docs/self-hosting.md).
 | `fixtures`              | Documents that both the TypeScript and the Rust validators are tested on. |
 | `infrastructure`        | Container files, proxy, monitoring, backup and restore.                   |
 
-Read next: [architecture](docs/architecture/overview.md), [decisions](docs/decisions/README.md),
+Read next: [product](docs/product/overview.md), [architecture](docs/architecture/overview.md), [decisions](docs/decisions/README.md),
 [document format](docs/document-format.md), [API](docs/api/README.md),
 [security](docs/security/overview.md), [contributing](CONTRIBUTING.md).
 
 ## Not there yet
 
-Imported audio samples for pads, collections, and ratings or reviews. Reviews wait for moderation
-and abuse reporting to exist first.
+Ratings and reviews, which wait for moderation and abuse reporting. See the
+[product overview](docs/product/overview.md) for what is done and what is left out on purpose.
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). Notices for bundled software are listed in [NOTICE](NOTICE).

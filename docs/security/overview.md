@@ -18,6 +18,9 @@ Changing a password signs out every session. Signing out, or ending a session, a
 connections within 20 seconds. Security-relevant actions are recorded in `audit_log` for a year,
 without secrets or addresses.
 
+Imported sounds stay in the browser. They are decoded by the browser's own audio decoder, limited in
+size and length, and never uploaded.
+
 ## Known limits
 
 - **Share links are stored in readable form**, because the owner must be able to see them again.

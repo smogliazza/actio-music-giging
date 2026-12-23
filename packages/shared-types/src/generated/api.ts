@@ -38,6 +38,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/account/preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Save display preferences */
+    put: operations['set_preferences'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/google/callback': {
     parameters: {
       query?: never;
@@ -248,6 +265,83 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/collections': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My collections */
+    get: operations['my_collections'];
+    put?: never;
+    /** Create a collection */
+    post: operations['create_collection'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/collections/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a collection
+     * @description The diagrams in it are not affected.
+     */
+    delete: operations['delete_collection'];
+    options?: never;
+    head?: never;
+    /** Rename a collection */
+    patch: operations['rename_collection'];
+    trace?: never;
+  };
+  '/collections/{id}/diagrams': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Diagrams in a collection */
+    get: operations['collection_diagrams'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/collections/{id}/diagrams/{diagram_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Add a diagram to a collection
+     * @description It must be yours or public.
+     */
+    put: operations['add_to_collection'];
+    post?: never;
+    /** Take a diagram out of a collection */
+    delete: operations['remove_from_collection'];
     options?: never;
     head?: never;
     patch?: never;
@@ -545,10 +639,26 @@ export interface components {
       has_password: boolean;
       /** Format: uuid */
       id: string;
+      preferences?: components['schemas']['Preferences'] | null;
     };
     AccountDeletion: {
       /** @description Required when the account has a password. */
       password?: string | null;
+    };
+    Collection: {
+      /** @description Whether it holds the diagram named in the request. */
+      contains: boolean;
+      /**
+       * Format: int64
+       * @description Diagrams in it that you can still open.
+       */
+      count: number;
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    CollectionName: {
+      name: string;
     };
     CopyDiagram: {
       /** @description Title of the copy. */
@@ -570,6 +680,8 @@ export interface components {
     DiagramDetail: {
       bookmarked: boolean;
       creator: string;
+      /** Format: uuid */
+      creator_id: string;
       /** @description The arrangement in the Musical Sketch document format. */
       document: {
         [key: string]: unknown;
@@ -596,6 +708,8 @@ export interface components {
       /** Format: double */
       bpm: number;
       creator: string;
+      /** Format: uuid */
+      creator_id: string;
       difficulty?: string | null;
       genre: string;
       /** Format: uuid */
@@ -661,9 +775,19 @@ export interface components {
       /** Format: uuid */
       id: string;
     };
+    /** @enum {string} */
+    Language: 'en' | 'es';
+    /** @enum {string} */
+    Notation: 'american' | 'nashville' | 'roman' | 'solfege';
     PasswordReset: {
       password: string;
       token: string;
+    };
+    /** @description How this person reads music. Sound settings stay on each device. */
+    Preferences: {
+      language: components['schemas']['Language'];
+      notation: components['schemas']['Notation'];
+      seventh_syllable: components['schemas']['SeventhSyllable'];
     };
     ProfileUpdate: {
       display_name: string;
@@ -694,6 +818,8 @@ export interface components {
       visibility: components['schemas']['Visibility'];
     };
     /** @enum {string} */
+    SeventhSyllable: 'Si' | 'Ti';
+    /** @enum {string} */
     Sort: 'recent' | 'popular';
     TokenRequest: {
       token: string;
@@ -704,6 +830,10 @@ export interface components {
       };
       /** Format: int32 */
       revision: number;
+    };
+    VersionPage: {
+      has_more: boolean;
+      items: components['schemas']['VersionSummary'][];
     };
     VersionSummary: {
       /** Format: date-time */
@@ -765,6 +895,35 @@ export interface operations {
         content?: never;
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  set_preferences: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Preferences'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -1045,6 +1204,8 @@ export interface operations {
         difficulty?: string;
         genre?: string;
         instrument?: string;
+        /** @description `creator_id` of one creator. */
+        creator?: string;
         bpm_min?: number;
         bpm_max?: number;
         sort?: components['schemas']['Sort'];
@@ -1062,6 +1223,228 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['DiagramPage'];
+        };
+      };
+    };
+  };
+  my_collections: {
+    parameters: {
+      query?: {
+        /** @description Fills in `contains` for this diagram. */
+        diagram?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Collection'][];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  create_collection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CollectionName'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Collection'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  delete_collection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  rename_collection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CollectionName'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  collection_diagrams: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DiagramPage'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  add_to_collection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        diagram_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
+        };
+      };
+    };
+  };
+  remove_from_collection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        diagram_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorBody'];
         };
       };
     };
@@ -1320,7 +1703,9 @@ export interface operations {
   };
   versions: {
     parameters: {
-      query?: never;
+      query?: {
+        page?: number;
+      };
       header?: never;
       path: {
         id: string;
@@ -1334,7 +1719,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['VersionSummary'][];
+          'application/json': components['schemas']['VersionPage'];
         };
       };
       404: {

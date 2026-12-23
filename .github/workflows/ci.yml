@@ -54,6 +54,7 @@ jobs:
       - run: pnpm --filter @musical-sketch/web exec playwright install --with-deps chromium
       - run: pnpm build
       - run: cargo build --locked
+      - run: pnpm notices && git diff --exit-code -- '*third-party-notices.txt'
       - run: pnpm e2e
       # The database now holds real rows, which makes this a meaningful check.
       - run: sh infrastructure/scripts/test-restore.sh

@@ -2,6 +2,7 @@
 //! Musical Sketch API: a modular monolith. `domain` holds the rules, the
 //! other modules adapt them to HTTP, WebSocket and PostgreSQL.
 pub mod auth;
+pub mod collections;
 pub mod config;
 pub mod diagrams;
 pub mod domain;
