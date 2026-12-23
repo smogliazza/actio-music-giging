@@ -13,6 +13,8 @@ import {
   VerifyPage,
 } from './features/account/AuthPages';
 import { useAccount } from './features/account/session';
+import { CollectionPage, CollectionsPage } from './features/catalog/CollectionsPage';
+import { usePreferenceSync } from './features/account/preferences';
 import { ExplorePage } from './features/catalog/ExplorePage';
 import { SharedPage } from './features/catalog/SharedPage';
 import { EditorPage } from './features/editor/EditorPage';
@@ -35,6 +37,7 @@ function NotFound() {
 }
 
 function CloudSync() {
+  usePreferenceSync();
   useCloudSync(useAccount()?.id ?? null);
   return null;
 }
@@ -58,6 +61,8 @@ export function App() {
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/collections" element={<CollectionsPage />} />
+          <Route path="/collections/:id" element={<CollectionPage />} />
           <Route path="/p/:key" element={<SharedPage kind="public" />} />
           <Route path="/s/:key" element={<SharedPage kind="link" />} />
           <Route path="/jam" element={<JoinPage />} />

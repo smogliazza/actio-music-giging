@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DiagramDocument } from '@musical-sketch/shared-types';
 import { Button, Dialog, Input, Segmented, cx } from '@musical-sketch/ui';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { Cloud, CloudAlert, CloudCheck, CloudOff, CloudUpload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,7 @@ import {
 } from '../../store/cloud';
 import type { CloudLink } from '../../store/db';
 import { edit } from '../../store/editor';
+import { CollectionMenu } from '../catalog/CollectionMenu';
 import { useAccount, useFailureText, useSession } from '../account/session';
 
 const ICONS = {
@@ -100,10 +101,14 @@ export function ConflictBanner({ id }: { id: string }) {
 function History({ doc, revision }: { doc: DiagramDocument; revision: number }) {
   const { t, i18n } = useTranslation();
   const { busy, problem, run } = useAction();
-  const versions = useQuery({
+  const versions = useInfiniteQuery({
     queryKey: ['versions', doc.id, revision],
-    queryFn: () =>
-      request(api.GET('/diagrams/{id}/versions', { params: { path: { id: doc.id } } })),
+    initialPageParam: 0,
+    queryFn: ({ pageParam: page }) =>
+      request(
+        api.GET('/diagrams/{id}/versions', { params: { path: { id: doc.id }, query: { page } } }),
+      ),
+    getNextPageParam: (last, _, page) => (last.has_more ? page + 1 : undefined),
   });
   const restore = (old: number) =>
     run(async () => {
@@ -120,22 +125,31 @@ function History({ doc, revision }: { doc: DiagramDocument; revision: number }) 
       <summary className="cursor-pointer font-semibold">{t('cloud.history')}</summary>
       {problem && <p role="alert">{problem}</p>}
       <ul className="mt-2 max-h-52 overflow-y-auto">
-        {versions.data?.map((v) => (
-          <li
-            key={v.revision}
-            className="flex items-center gap-3 border-t border-line py-1 text-sm"
-          >
-            <span className="tabular-nums">{t('cloud.revision', { number: v.revision })}</span>
-            <time dateTime={v.created_at} className="flex-1 text-muted">
-              {new Date(v.created_at).toLocaleString(i18n.resolvedLanguage)}
-            </time>
-            {v.revision !== revision && (
-              <Button variant="quiet" disabled={busy} onClick={restore(v.revision)}>
-                {t('cloud.restore')}
-              </Button>
-            )}
+        {versions.data?.pages
+          .flatMap((p) => p.items)
+          .map((v) => (
+            <li
+              key={v.revision}
+              className="flex items-center gap-3 border-t border-line py-1 text-sm"
+            >
+              <span className="tabular-nums">{t('cloud.revision', { number: v.revision })}</span>
+              <time dateTime={v.created_at} className="flex-1 text-muted">
+                {new Date(v.created_at).toLocaleString(i18n.resolvedLanguage)}
+              </time>
+              {v.revision !== revision && (
+                <Button variant="quiet" disabled={busy} onClick={restore(v.revision)}>
+                  {t('cloud.restore')}
+                </Button>
+              )}
+            </li>
+          ))}
+        {versions.hasNextPage && (
+          <li className="border-t border-line py-1">
+            <Button variant="quiet" onClick={() => void versions.fetchNextPage()}>
+              {t('library.more')}
+            </Button>
           </li>
-        ))}
+        )}
       </ul>
     </details>
   );
@@ -237,6 +251,10 @@ export function CloudButton({ doc }: { doc: DiagramDocument }) {
         {account && link && status !== 'none' && status !== 'other-account' && (
           <>
             <Sharing id={doc.id} link={link} />
+            <div className="flex items-center gap-2 text-sm">
+              <CollectionMenu diagramId={doc.id} title={doc.title} />
+              <span aria-hidden>{t('collections.title')}</span>
+            </div>
             <div className="flex flex-col items-start gap-1 border-t border-line pt-4">
               <Button disabled={busy || status !== 'synced'} onClick={startJam}>
                 {t('cloud.startJam')}

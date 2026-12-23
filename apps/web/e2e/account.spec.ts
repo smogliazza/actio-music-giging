@@ -122,6 +122,38 @@ test('publish, find, play from the shared page and copy with attribution', async
   await expect(visitor.getByText('No public diagram matches')).toBeVisible();
 });
 
+test('collect, filter by details and browse one creator', async ({ page, browser }) => {
+  await signUp(page, 'Ana');
+  const title = `Set ${randomUUID().slice(0, 8)}`;
+  await saveExample(page, title);
+  await page.getByRole('radio', { name: 'Everyone' }).click();
+  await expect(page.getByLabel('Link', { exact: true })).toHaveValue(/\/p\//);
+
+  const ben = await newPage(browser);
+  await signUp(ben, 'Ben');
+  await ben.goto('/explore?q=' + encodeURIComponent(title));
+  await ben.getByText('More filters').click();
+  await ben.getByLabel('BPM from').fill('200');
+  await ben.getByLabel('BPM from').press('Enter');
+  await expect(ben.getByText('No public diagram matches')).toBeVisible();
+  await ben.getByLabel('BPM from').fill('90');
+  await ben.getByLabel('BPM from').press('Enter');
+  await ben.getByLabel('Meter').selectOption('4/4');
+  await expect(ben.getByRole('link', { name: title })).toBeVisible();
+
+  await ben.getByRole('button', { name: `Add ${title} to a collection` }).click();
+  await ben.getByLabel('New collection').fill('Friday gig');
+  await ben.getByRole('button', { name: 'Create' }).click();
+  await expect(ben.getByRole('switch', { name: 'Friday gig' })).toBeChecked();
+  await ben.keyboard.press('Escape');
+  await ben.getByRole('link', { name: 'My collections' }).click();
+  await ben.getByRole('link', { name: /Friday gig\s*1 diagram/ }).click();
+  await ben.getByRole('link', { name: title }).click();
+  await ben.getByRole('link', { name: 'by Ana' }).click();
+  await expect(ben.getByRole('heading', { name: 'Ana' })).toBeVisible();
+  await expect(ben.getByRole('link', { name: title })).toBeVisible();
+});
+
 test('reset a forgotten password and delete the account', async ({ page }) => {
   const email = await signUp(page, 'Ana');
   await page.goto('/forgot-password');

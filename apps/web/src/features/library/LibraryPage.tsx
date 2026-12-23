@@ -199,6 +199,11 @@ export function LibraryPage() {
         {Array.isArray(diagrams) && (
           <AccountDiagrams local={diagrams} onError={(e) => setMessage(failureText(e))} />
         )}
+        <p className="mt-10 text-xs text-muted">
+          <a href="/third-party-notices.txt" className="underline">
+            {t('library.notices')}
+          </a>
+        </p>
       </main>
       <NewDiagramDialog
         open={creating}
